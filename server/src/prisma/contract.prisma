@@ -27,6 +27,11 @@ model User {
   payments      Payment[]
   reports       Report[]
 
+  // Chat: threads where this user is the tenant, threads where this user is the owner, and sent messages
+  tenantConversations Conversation[] @relation("ConversationTenant")
+  ownerConversations  Conversation[] @relation("ConversationOwner")
+  messages            Message[]
+
   @@map("users")
 }
 
@@ -126,6 +131,7 @@ model Listing {
   facilities         ListingFacility[]
   payments           Payment[]
   reports            Report[]
+  conversations      Conversation[]
 
   @@index([status, city, propertyType, rentPrice]) // search filters
   @@index([latitude, longitude]) // comparable properties nearby
@@ -230,4 +236,40 @@ model Report {
   @@unique([listingId, reporterId])
   @@index([reporterId])
   @@map("reports")
+}
+// ------------------------------------------------------------
+// Chat: a conversation is one thread between one tenant and the
+// owner of one listing. A tenant has only one thread per listing.
+// ------------------------------------------------------------
+model Conversation {
+  id            Uuid      @id @onCreate(uuid())
+  listingId     Uuid
+  listing       Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  tenantId      Uuid
+  tenant        User      @relation("ConversationTenant", fields: [tenantId], references: [id], onDelete: Cascade)
+  ownerId       Uuid
+  owner         User      @relation("ConversationOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  lastMessageAt DateTime  @default(now()) // newest thread first in the inbox
+  createdAt     DateTime  @default(now())
+
+  messages      Message[]
+
+  @@unique([listingId, tenantId])
+  @@index([tenantId, lastMessageAt])
+  @@index([ownerId, lastMessageAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             Uuid         @id @onCreate(uuid())
+  conversationId Uuid
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       Uuid
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  createdAt      DateTime     @default(now())
+  readAt         DateTime? // set when the other person opens the thread
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
 }
