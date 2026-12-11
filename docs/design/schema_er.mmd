@@ -1,0 +1,142 @@
+erDiagram
+    USER ||--o{ SESSION : "has"
+    USER ||--o{ ACCOUNT : "logs in with"
+    USER ||--o| ROOMMATE_PROFILES : "has (optional)"
+    USER ||--o{ LISTINGS : "posts"
+    USER ||--o{ PAYMENTS : "makes"
+    USER ||--o{ REPORTS : "files"
+    LISTINGS ||--o{ LISTING_MEDIA : "has"
+    LISTINGS ||--o{ LISTING_FACILITIES : "has"
+    FACILITIES ||--o{ LISTING_FACILITIES : "used in"
+    LISTINGS ||--o{ PAYMENTS : "paid by"
+    LISTINGS ||--o{ REPORTS : "receives"
+
+    USER {
+        string id PK
+        string name
+        string email
+        boolean emailVerified
+        string image
+        string phoneNumber UK "phone plugin"
+        boolean phoneNumberVerified "phone plugin"
+        string role "admin plugin: user or admin"
+        boolean banned "admin plugin"
+        string banReason "admin plugin"
+        datetime banExpires "admin plugin"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    SESSION {
+        string id PK
+        string userId FK
+        string token
+        datetime expiresAt
+        string ipAddress
+        string userAgent
+    }
+
+    ACCOUNT {
+        string id PK
+        string userId FK
+        string providerId "google or credential"
+        string accountId "Google ID lives here"
+        string password "hash, email login only"
+        string accessToken
+        string refreshToken
+        string idToken
+    }
+
+    VERIFICATION {
+        string id PK
+        string identifier
+        string value
+        datetime expiresAt
+    }
+
+    ROOMMATE_PROFILES {
+        uuid id PK
+        string user_id FK "one per user"
+        string smoking
+        string alcohol
+        string sleep_schedule
+        string late_night
+        string guests
+        string cleanliness
+        string pets
+        string occupation
+        int budget_min
+        int budget_max
+        date move_in_date
+        json dealbreakers
+    }
+
+    LISTINGS {
+        uuid id PK
+        string owner_id FK
+        string title
+        string description
+        string property_type "room, flat, house"
+        int bedrooms
+        int size_sqft "optional"
+        string furnishing "none, semi, full"
+        string parking "none, bike, car, both"
+        boolean smoking_allowed
+        boolean alcohol_allowed
+        boolean pets_allowed
+        int rent_price
+        string city
+        string area
+        float latitude
+        float longitude
+        bigint nearest_node_id "OSM node ID in graph file"
+        int benchmark_price "fair price result"
+        string fair_price_label "below, fair, above, not enough data"
+        int comparable_count "comps used"
+        datetime fair_price_updated_at
+        string status "pending_payment, active, hidden, removed, expired"
+        date available_from
+        datetime expires_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    LISTING_MEDIA {
+        uuid id PK
+        uuid listing_id FK
+        string url
+        string media_type "image or video"
+        int sort_order
+    }
+
+    FACILITIES {
+        uuid id PK
+        string name UK
+    }
+
+    LISTING_FACILITIES {
+        uuid listing_id "PK, FK"
+        uuid facility_id "PK, FK"
+    }
+
+    PAYMENTS {
+        uuid id PK
+        uuid listing_id FK
+        string user_id FK
+        string provider "khalti or esewa"
+        int amount
+        string status "started, success, failed"
+        string transaction_id
+        datetime created_at
+    }
+
+    REPORTS {
+        uuid id PK
+        uuid listing_id FK
+        string reporter_id FK
+        string reason
+        datetime created_at
+    }
+
+
+
