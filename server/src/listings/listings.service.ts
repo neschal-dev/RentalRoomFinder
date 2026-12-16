@@ -1,12 +1,15 @@
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
 import type { LocalUser } from '../auth/types/local-user.type.js';
 import { db } from '../prisma/db.js';
+import { RoutingService } from '../routing/routing.service.js';
 import type { CreateListingDto } from './dto/create-listing.dto.js';
 import type { SearchListingsDto } from './dto/search-listings.dto.js';
 import type { UpdateListingDto } from './dto/update-listing.dto.js';
@@ -29,8 +32,15 @@ function expiryFromNow(days: number) {
   return Temporal.Now.instant().add({ hours: days * 24 });
 }
 
+// Travel-time search ranks at most this many matching listings (the newest ones if there are more).
+const MAX_RANKED_LISTINGS = 5000;
+
 @Injectable()
 export class ListingsService {
+  constructor(
+    @Inject(RoutingService) private readonly routing: RoutingService,
+  ) {}
+
   // -------------------------------------------------------------------------
   // Create
   // -------------------------------------------------------------------------
@@ -96,7 +106,27 @@ export class ListingsService {
   // Public search page. Only listings that are active and not expired.
   async search(query: SearchListingsDto) {
     // Missing query values fall back to defaults.
-    const sort = query.sort ?? 'newest';
+    const hasDestination =
+      query.destLat !== undefined || query.destLng !== undefined;
+    if (
+      hasDestination &&
+      (query.destLat === undefined || query.destLng === undefined)
+    ) {
+      throw new BadRequestException(
+        'destLat and destLng must be sent together',
+      );
+    }
+    if (hasDestination && query.sort && query.sort !== 'travel_time') {
+      throw new BadRequestException(
+        'With a destination, rooms are sorted by travel time. Remove "sort" or use sort=travel_time',
+      );
+    }
+    if (query.sort === 'travel_time' && !hasDestination) {
+      throw new BadRequestException(
+        'sort=travel_time needs a destination (destLat and destLng)',
+      );
+    }
+    const sort = hasDestination ? 'travel_time' : (query.sort ?? 'newest');
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
 
@@ -138,6 +168,60 @@ export class ListingsService {
     });
 
     const { total } = await filtered.aggregate((a) => ({ total: a.count() }));
+
+    // With a destination: the matching rooms, quickest to reach first.
+    // Rooms we cannot work out a travel time for (no road nearby, cut off by one-way roads) are not
+    // hidden: they come after all the others, newest first, with travelMinutes null.
+    if (sort === 'travel_time') {
+      if (!this.routing.isReady) {
+        throw new ServiceUnavailableException(
+          'Travel-time search is not available right now',
+        );
+      }
+      const destination = this.routing.snapDestination(
+        query.destLat!,
+        query.destLng!,
+      );
+      if (destination === null) {
+        throw new BadRequestException(
+          'That destination is outside the area we cover (Kathmandu, Bhaktapur and Banepa)',
+        );
+      }
+
+      // Newest first, so rooms without a travel time are listed newest first too.
+      const rows = await filtered
+        .orderBy([(l) => l.createdAt.desc(), (l) => l.id.asc()])
+        .include('media', (m) => m.orderBy((x) => x.sortOrder.asc()).limit(1))
+        .limit(MAX_RANKED_LISTINGS)
+        .all();
+
+      const offset = (page - 1) * pageSize;
+      const ranked = this.routing.rank(
+        destination,
+        rows.map((row) => ({
+          id: row.id,
+          lat: row.latitude,
+          lon: row.longitude,
+        })),
+        offset + pageSize,
+      );
+
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      return {
+        items: ranked.slice(offset).map(({ id, minutes }) => {
+          const row = byId.get(id)!;
+          return {
+            ...toPublicCard(row),
+            cover: row.media[0] ?? null,
+            travelMinutes: minutes,
+          };
+        }),
+        page,
+        pageSize,
+        total,
+        totalPages: Math.ceil(total / pageSize),
+      };
+    }
 
     // The id is the last sort key so listings with equal price or time keep a stable order
     // between pages.

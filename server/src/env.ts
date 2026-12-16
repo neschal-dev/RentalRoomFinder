@@ -48,6 +48,8 @@ export const env = {
   clerkPublishableKey: required('CLERK_PUBLISHABLE_KEY'),
   clerkSecretKey: required('CLERK_SECRET_KEY'),
   cloudinary: readCloudinary(), // where photos and videos are stored
+  // The road network for travel-time search. Optional: without it that search is switched off.
+  graphFile: process.env['GRAPH_FILE'] ?? 'data/graph.json',
 };
 
 // All variables were checked above. If any is missing, stop now with one clear message.

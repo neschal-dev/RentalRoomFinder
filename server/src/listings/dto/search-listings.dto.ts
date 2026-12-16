@@ -3,6 +3,8 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
+  IsLatitude,
+  IsLongitude,
   IsOptional,
   IsString,
   Max,
@@ -90,6 +92,18 @@ export class SearchListingsDto {
   @Transform(toBoolean)
   @IsBoolean()
   alcoholAllowed?: boolean;
+
+  // Where the tenant needs to get to (a college, an office). With a destination the rooms are
+  // sorted by travel time on the road network. Both values must be sent together.
+  @IsOptional()
+  @Type(() => Number)
+  @IsLatitude()
+  destLat?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsLongitude()
+  destLng?: number;
 
   @IsOptional()
   @IsIn(SORT_OPTIONS)

@@ -7,7 +7,12 @@ export const PROPERTY_TYPES = ['room', 'flat', 'house'] as const;
 export const FURNISHINGS = ['none', 'semi', 'full'] as const;
 export const PARKINGS = ['none', 'bike', 'car', 'both'] as const;
 export const MEDIA_TYPES = ['image', 'video'] as const;
-export const SORT_OPTIONS = ['newest', 'price_asc', 'price_desc'] as const;
+export const SORT_OPTIONS = [
+  'newest',
+  'price_asc',
+  'price_desc',
+  'travel_time',
+] as const;
 
 // How long a listing stays visible after it becomes active.
 export const LISTING_DURATION_DAYS = 30;

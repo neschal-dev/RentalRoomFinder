@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { ClerkAuthGuard } from '../src/auth/guard/guard.guard.js';
 import { env } from '../src/env.js';
+import { RoutingService } from '../src/routing/routing.service.js';
 import { db } from '../src/prisma/db.js';
 import { UsersService } from '../src/users/users.service.js';
 
@@ -890,5 +891,121 @@ describe('renewing a listing', () => {
       404,
     );
     await renew('renew-owner', 'not-a-uuid').expect(400);
+  });
+});
+
+describe('searching by travel time', () => {
+  // A made-up straight road with four junctions about 220 m apart, two-way, 2 minutes per piece:
+  // J0 -- J1 -- J2 -- J3. Rooms stand on the junctions; the destination is J0.
+  const LAT = 27.7;
+  const lons = [85.3, 85.302, 85.304, 85.306];
+  const graph = {
+    osmIds: [1, 2, 3, 4],
+    lat: lons.map(() => LAT),
+    lon: lons,
+    edgeFrom: [0, 1, 1, 2, 2, 3],
+    edgeTo: [1, 0, 2, 1, 3, 2],
+    edgeMinutes: [2, 2, 2, 2, 2, 2],
+  };
+
+  async function room(title: string, lon: number, lat = LAT) {
+    const owner = await makeUser(`travel-${title}`, false);
+    return createDirect(owner.id, 'active', {
+      title,
+      longitude: lon,
+      latitude: lat,
+      // search only shows listings that have not expired
+      expiresAt: Temporal.Now.instant().add({ hours: 24 * 30 }),
+    });
+  }
+
+  beforeAll(() => {
+    app.get(RoutingService).useGraph(graph);
+  });
+
+  it('lists the rooms nearest to the destination first, with their minutes', async () => {
+    await wipe();
+    await room('far', lons[3]!);
+    await room('near', lons[1]!);
+    await room('mid', lons[2]!);
+
+    const res = await http()
+      .get('/listings')
+      .query({ destLat: LAT, destLng: lons[0] })
+      .expect(200);
+    expect(res.body.items.map((i: { title: string }) => i.title)).toEqual([
+      'near',
+      'mid',
+      'far',
+    ]);
+    expect(
+      res.body.items.map((i: { travelMinutes: number }) => i.travelMinutes),
+    ).toEqual([2, 4, 6]);
+    expect(res.body.total).toBe(3);
+  });
+
+  it('still shows a room with no road nearby, after the others, with null minutes', async () => {
+    await wipe();
+    await room('near', lons[1]!);
+    await room('lost', 86.5, 28.5); // nowhere near our roads
+
+    const res = await http()
+      .get('/listings')
+      .query({ destLat: LAT, destLng: lons[0] })
+      .expect(200);
+    expect(res.body.items.map((i: { title: string }) => i.title)).toEqual([
+      'near',
+      'lost',
+    ]);
+    expect(res.body.items[1].travelMinutes).toBeNull();
+  });
+
+  it('works with the other filters and with pages', async () => {
+    await wipe();
+    await room('a', lons[1]!);
+    await room('b', lons[2]!);
+    await room('c', lons[3]!);
+
+    const page2 = await http()
+      .get('/listings')
+      .query({ destLat: LAT, destLng: lons[0], pageSize: 2, page: 2 })
+      .expect(200);
+    expect(page2.body.items.map((i: { title: string }) => i.title)).toEqual([
+      'c',
+    ]);
+    expect(page2.body.totalPages).toBe(2);
+
+    const none = await http()
+      .get('/listings')
+      .query({ destLat: LAT, destLng: lons[0], city: 'Kathmandu' })
+      .expect(200);
+    expect(none.body.items).toEqual([]);
+  });
+
+  it('does not add travelMinutes to a normal search', async () => {
+    await wipe();
+    await room('plain', lons[1]!);
+    const res = await http().get('/listings').expect(200);
+    expect(res.body.items[0]).not.toHaveProperty('travelMinutes');
+  });
+
+  it('refuses a destination outside the area we cover', async () => {
+    await http()
+      .get('/listings')
+      .query({ destLat: 28.2096, destLng: 83.9856 })
+      .expect(400);
+  });
+
+  it('refuses half a destination and conflicting sorts', async () => {
+    await http().get('/listings').query({ destLat: LAT }).expect(400);
+    await http()
+      .get('/listings')
+      .query({ destLat: LAT, destLng: lons[0], sort: 'price_asc' })
+      .expect(400);
+    await http().get('/listings').query({ sort: 'travel_time' }).expect(400);
+    await http()
+      .get('/listings')
+      .query({ destLat: 123, destLng: lons[0] })
+      .expect(400);
   });
 });
