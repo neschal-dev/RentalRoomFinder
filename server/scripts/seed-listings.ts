@@ -165,6 +165,11 @@ const pick = <T>(items: readonly T[]): T =>
   items[Math.floor(random() * items.length)]!;
 const between = (min: number, max: number) =>
   Math.floor(min + random() * (max - min + 1));
+// Two different entries joined into one text, so a sentence is never repeated.
+function twoDifferent(items: readonly string[]): string {
+  const first = pick(items);
+  return `${first} ${pick(items.filter((item) => item !== first))}`;
+}
 const chance = (probability: number) => random() < probability;
 const roundTo = (value: number, step: number) =>
   Math.round(value / step) * step;
@@ -240,12 +245,13 @@ function buildListing(graph: ReturnType<typeof loadRoadGraph>, index: number) {
       : propertyType === 'flat'
         ? between(1, 3)
         : between(3, 5);
+  // Size grows with the number of bedrooms, so a 3-bedroom flat is never smaller than a 1-bedroom one.
   const sizeSqft =
     propertyType === 'room'
       ? between(110, 260)
       : propertyType === 'flat'
-        ? between(300, 1100)
-        : between(1200, 2600);
+        ? bedrooms * 260 + between(0, 240)
+        : bedrooms * 360 + between(0, 300);
 
   // Rent depends on the area and the kind of place, with some random variation.
   const typeFactor =
@@ -266,7 +272,7 @@ function buildListing(graph: ReturnType<typeof loadRoadGraph>, index: number) {
   const sizeNote = propertyType === 'flat' ? `, ${bedrooms} BHK` : '';
   return {
     title: `${pick(TITLES[propertyType])} in ${place.area}${sizeNote}`,
-    description: `${pick(DESCRIPTIONS)} ${pick(DESCRIPTIONS)}`,
+    description: twoDifferent(DESCRIPTIONS),
     propertyType,
     bedrooms,
     sizeSqft,
