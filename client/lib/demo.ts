@@ -14,6 +14,20 @@ export const DEMO_ME = {
 
 const PAGE_SIZE = 12;
 
+// Demo only: a rough travel time from the straight-line distance, at about 20 km/h.
+// The real server uses the road network instead.
+function demoMinutes(
+  from: { latitude: number; longitude: number },
+  to: { latitude: number; longitude: number },
+): number {
+  const dLat = (to.latitude - from.latitude) * 111.19;
+  const dLon =
+    (to.longitude - from.longitude) *
+    111.19 *
+    Math.cos((from.latitude * Math.PI) / 180);
+  return Math.round((Math.hypot(dLat, dLon) / 20) * 60);
+}
+
 // Same rules as the server: only live, not-expired listings are public.
 function isPublic(l: MyListing): boolean {
   return (
@@ -33,7 +47,11 @@ export function searchSample(query: URLSearchParams): SearchResponse {
   const furnishing = query.get("furnishing");
   const parking = query.get("parking");
   const [min, max, beds] = [num("minPrice"), num("maxPrice"), num("bedrooms")];
-  const sort = query.get("sort") ?? "newest";
+  const destination =
+    query.get("destLat") && query.get("destLng")
+      ? { latitude: num("destLat")!, longitude: num("destLng")! }
+      : null;
+  const sort = destination ? "travel_time" : (query.get("sort") ?? "newest");
   const page = Math.max(1, num("page") ?? 1);
 
   const matches = getSampleListings()
@@ -50,12 +68,18 @@ export function searchSample(query: URLSearchParams): SearchResponse {
         (!parking || l.parking === parking) &&
         (query.get("petsAllowed") !== "true" || l.petsAllowed),
     )
+    .map((l) => ({
+      ...l,
+      travelMinutes: destination ? demoMinutes(l, destination) : undefined,
+    }))
     .sort((a, b) =>
-      sort === "price_asc"
-        ? a.rentPrice - b.rentPrice
-        : sort === "price_desc"
-          ? b.rentPrice - a.rentPrice
-          : b.createdAt.localeCompare(a.createdAt),
+      sort === "travel_time"
+        ? a.travelMinutes! - b.travelMinutes!
+        : sort === "price_asc"
+          ? a.rentPrice - b.rentPrice
+          : sort === "price_desc"
+            ? b.rentPrice - a.rentPrice
+            : b.createdAt.localeCompare(a.createdAt),
     );
 
   const items = matches

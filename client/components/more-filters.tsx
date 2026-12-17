@@ -118,8 +118,20 @@ export function MoreFilters({
             />
             Pets allowed
           </label>
-          <Field label="Sort by">
-            <Select name="sort" defaultValue={values.sort || "newest"}>
+          <Field
+            label="Sort by"
+            hint={
+              values.destLat
+                ? "Sorted by travel time to your destination"
+                : undefined
+            }
+          >
+            <Select
+              name="sort"
+              defaultValue={values.sort || "newest"}
+              // A disabled field is not sent, so the server does not get a sort next to a destination.
+              disabled={Boolean(values.destLat)}
+            >
               <option value="newest">Newest first</option>
               <option value="price_asc">Rent, low to high</option>
               <option value="price_desc">Rent, high to low</option>

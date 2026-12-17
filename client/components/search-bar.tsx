@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { DestinationPicker } from "@/components/destination-picker";
 import { MoreFilters } from "@/components/more-filters";
 import { CITIES, PROPERTY_TYPES, capitalize } from "@/lib/listings";
 
@@ -61,6 +62,10 @@ export function SearchBar({
             ))}
           </select>
         </label>
+        <DestinationPicker
+          latitude={values.destLat ? Number(values.destLat) : undefined}
+          longitude={values.destLng ? Number(values.destLng) : undefined}
+        />
         <label className={segment}>
           <span className={label}>Highest rent</span>
           <input

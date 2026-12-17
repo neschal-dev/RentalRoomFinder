@@ -6,6 +6,7 @@ import { SearchBar } from "@/components/search-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { fetchSearch } from "@/lib/server-data";
 import { capitalize } from "@/lib/listings";
+import { destinationName } from "@/lib/destinations";
 
 export const metadata = { title: "Find a place · FindMeAPlace" };
 
@@ -22,6 +23,8 @@ const FILTER_KEYS = [
   "furnishing",
   "parking",
   "petsAllowed",
+  "destLat",
+  "destLng",
   "sort",
   "page",
 ];
@@ -54,8 +57,25 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
   for (const key of FILTER_KEYS) {
     if (one(params, key)) values[key] = one(params, key);
   }
+  // With a destination the server sorts by travel time and refuses any other sort,
+  // so the sort is left out. Half a destination (only one of the two numbers) is ignored.
+  const hasDestination = Boolean(values.destLat && values.destLng);
+  if (hasDestination) delete values.sort;
+  else {
+    delete values.destLat;
+    delete values.destLng;
+  }
   const query = new URLSearchParams(values);
   const result = await fetchSearch(query);
+
+  // The same search without the destination (for the "Remove destination" link).
+  const withoutDestination = new URLSearchParams(query);
+  withoutDestination.delete("destLat");
+  withoutDestination.delete("destLng");
+  withoutDestination.delete("page");
+  const destination = hasDestination
+    ? destinationName(Number(values.destLat), Number(values.destLng))
+    : null;
 
   // Link to another page, keeping the filters.
   const pageHref = (page: number) => {
@@ -77,9 +97,22 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
       </div>
 
       <div className="mb-6 mt-8 flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-          {heading}
-        </h1>
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            {heading}
+          </h1>
+          {destination && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              Quickest to reach {destination} first.{" "}
+              <Link
+                href={`/listings?${withoutDestination}`}
+                className="font-semibold text-foreground underline underline-offset-4"
+              >
+                Remove destination
+              </Link>
+            </p>
+          )}
+        </div>
         {result.ok && (
           <p className="text-sm text-muted-foreground">
             {result.data.total} {result.data.total === 1 ? "place" : "places"}

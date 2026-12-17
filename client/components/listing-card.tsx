@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ImageOff } from "lucide-react";
+import { Clock, ImageOff } from "lucide-react";
 import {
   FURNISHING_LABELS,
   capitalize,
@@ -54,6 +54,16 @@ export function ListingCardView({ listing }: { listing: ListingCard }) {
           </span>
           <span className="text-muted-foreground"> a month</span>
         </p>
+        {listing.travelMinutes !== undefined && (
+          <p className="flex items-center gap-1.5 pt-0.5 text-sm text-muted-foreground">
+            <Clock className="size-3.5" aria-hidden="true" />
+            {listing.travelMinutes === null
+              ? "Travel time unavailable"
+              : listing.travelMinutes === 0
+                ? "At your destination"
+                : `${listing.travelMinutes} min to your destination`}
+          </p>
+        )}
       </div>
     </Link>
   );

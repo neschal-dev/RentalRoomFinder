@@ -6,7 +6,8 @@ import { DEMO, sampleDetail, searchSample } from "./demo";
 import type { ListingDetail, SearchResponse } from "./listings";
 
 export type SearchResult =
-  { ok: true; data: SearchResponse } | { ok: false; message: string };
+  | { ok: true; data: SearchResponse }
+  | { ok: false; message: string };
 
 export async function fetchSearch(
   query: URLSearchParams,
@@ -24,10 +25,20 @@ export async function fetchSearch(
     if (response.ok)
       return { ok: true, data: (await response.json()) as SearchResponse };
     if (response.status === 400) {
+      // The server explains a bad destination (for example one outside our cities) in words.
+      const body = (await response.json().catch(() => null)) as {
+        message?: unknown;
+      } | null;
+      const text = Array.isArray(body?.message)
+        ? body.message.join(" ")
+        : typeof body?.message === "string"
+          ? body.message
+          : "";
       return {
         ok: false,
-        message:
-          "Some filters are not valid. Check the rent range and page number.",
+        message: /destination|destLat|destLng/i.test(text)
+          ? text
+          : "Some filters are not valid. Check the rent range and page number.",
       };
     }
     return {

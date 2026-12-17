@@ -46,8 +46,10 @@ export type PublicLocation = {
 };
 
 // One card on the search page. Only the first photo is sent.
+// travelMinutes is only there when the search had a destination: whole minutes by road to it,
+// or null when we could not work out a time for this place.
 export type ListingCard = ListingFields &
-  PublicLocation & { cover: Media | null };
+  PublicLocation & { cover: Media | null; travelMinutes?: number | null };
 
 // The public detail page.
 export type ListingDetail = ListingFields &
