@@ -3,44 +3,44 @@
 /* Colour tokens. Components use the names (bg-card, text-muted-foreground ...),
    so changing the look of the whole site means changing the values here. */
 :root {
-  --background: #f3f6f5; /* cool stone */
-  --foreground: #14232c; /* ink */
+  --background: #ffffff;
+  --foreground: #0a0a0a; /* ink */
   --card: #ffffff;
-  --muted: #e8eeec;
-  --muted-foreground: #566870;
-  --border: #d6dfdc;
-  --primary: #1b4a5a; /* deep blue-teal */
-  --primary-foreground: #f3f8f8;
-  --accent: #f2b33d; /* marigold */
-  --accent-foreground: #3a2800;
-  --success: #17653f;
-  --success-soft: #dcf2e5;
+  --muted: #f4f4f5;
+  --muted-foreground: #5c5c63;
+  --border: #e4e4e7;
+  --primary: #0a0a0a; /* black is the brand colour */
+  --primary-foreground: #ffffff;
+  --accent: #ffb020; /* marigold, used sparingly for highlights */
+  --accent-foreground: #1a1200;
+  --success: #0f7a47;
+  --success-soft: #e3f6ec;
   --warning: #8a5300;
-  --warning-soft: #fdecc8;
+  --warning-soft: #fff1d6;
   --danger: #b42318;
-  --danger-soft: #fde4e1;
-  --ring: #1b4a5a;
+  --danger-soft: #fde8e6;
+  --ring: #2563eb; /* blue focus ring, so keyboard users never lose their place */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0e181d;
-    --foreground: #e7eeed;
-    --card: #15232a;
-    --muted: #1c2d35;
-    --muted-foreground: #92a4ac;
-    --border: #263a42;
-    --primary: #7cc4d6;
-    --primary-foreground: #08171c;
-    --accent: #f2b33d;
-    --accent-foreground: #3a2800;
-    --success: #7ad7a4;
-    --success-soft: #12362a;
+    --background: #0a0a0a;
+    --foreground: #fafafa;
+    --card: #141414;
+    --muted: #1f1f1f;
+    --muted-foreground: #a1a1a8;
+    --border: #2e2e32;
+    --primary: #fafafa;
+    --primary-foreground: #0a0a0a;
+    --accent: #ffb020;
+    --accent-foreground: #1a1200;
+    --success: #6fd7a0;
+    --success-soft: #11301f;
     --warning: #f4c46a;
     --warning-soft: #3a2b0a;
     --danger: #ff9a8f;
     --danger-soft: #3d1a17;
-    --ring: #7cc4d6;
+    --ring: #6ea0ff;
   }
 }
 
@@ -63,13 +63,23 @@
   --color-danger-soft: var(--danger-soft);
   --color-ring: var(--ring);
   --font-sans: var(--font-body), system-ui, sans-serif;
-  --font-display: var(--font-display), var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-body), system-ui, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* Headings are tighter and heavier than body text; prices and numbers line up in columns. */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Keyboard users always see where they are. */
@@ -85,15 +95,53 @@ body {
   }
 }
 
-/* The pin used on maps (see components/map/pin-icon.ts). */
+/* The pin used on maps: a black dot with a white ring and a marigold centre. */
 .map-pin {
   width: 28px;
   height: 28px;
   box-sizing: border-box;
   border-radius: 9999px;
-  background: #1b4a5a;
+  background: #0a0a0a;
   border: 3px solid #fff;
   box-shadow:
     0 2px 6px rgb(0 0 0 / 0.35),
-    inset 0 0 0 5px #f2b33d;
+    inset 0 0 0 5px #ffb020;
+}
+
+/* A rent price on the results map. The one for the hovered or chosen place turns black. */
+.price-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  padding: 6px 11px;
+  border-radius: 9999px;
+  background: #fff;
+  color: #0a0a0a;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.22);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    transform 0.12s,
+    background-color 0.12s;
+}
+.price-pin:hover,
+.price-pin[data-active="true"] {
+  background: #0a0a0a;
+  color: #fff;
+  transform: translate(-50%, -50%) scale(1.08);
+}
+/* The place the tenant wants to get to. */
+.destination-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #2563eb;
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 6px rgb(37 99 235 / 0.25),
+    0 2px 6px rgb(0 0 0 / 0.3);
 }

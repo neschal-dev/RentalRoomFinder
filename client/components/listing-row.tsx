@@ -18,7 +18,7 @@ export function ListingRow({
     <section className="mt-10">
       <Link
         href={href}
-        className="group mb-4 inline-flex items-center gap-1 font-display text-xl font-semibold tracking-tight sm:text-2xl"
+        className="group mb-4 inline-flex items-center gap-1 text-xl font-bold tracking-tight sm:text-2xl"
       >
         {title}
         <ChevronRight

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
-import { ListingCardView } from "@/components/listing-card";
-import { SearchBar } from "@/components/search-bar";
+import { FilterBar } from "@/components/filter-bar";
+import { ResultsView } from "@/components/results-view";
 import { buttonVariants } from "@/components/ui/button";
 import { fetchSearch } from "@/lib/server-data";
 import { capitalize } from "@/lib/listings";
@@ -39,9 +39,14 @@ function one(params: Params, key: string): string {
 // because they depend on the URL (searchParams), which is only known at request time.
 export default function ListingsPage({ searchParams }: PageProps<"/listings">) {
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6">
+    <main className="mx-auto w-full max-w-[100rem] flex-1 px-4 pb-16 sm:px-6">
+      <div className="py-1">
+        <Suspense fallback={<div className="h-[5.25rem]" />}>
+          <FilterBar />
+        </Suspense>
+      </div>
       <Suspense
-        fallback={<p className="text-muted-foreground">Loading places…</p>}
+        fallback={<p className="pt-6 text-muted-foreground">Loading places…</p>}
       >
         <Results searchParams={searchParams} />
       </Suspense>
@@ -90,99 +95,94 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
     : "Places";
   const heading = values.city ? `${kind} in ${values.city}` : `${kind} to rent`;
 
-  return (
-    <>
-      <div className="mx-auto max-w-4xl">
-        <SearchBar values={values} />
-      </div>
-
-      <div className="mb-6 mt-8 flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-            {heading}
-          </h1>
-          {destination && (
-            <p className="mt-1 text-sm text-muted-foreground">
-              Quickest to reach {destination} first.{" "}
-              <Link
-                href={`/listings?${withoutDestination}`}
-                className="font-semibold text-foreground underline underline-offset-4"
-              >
-                Remove destination
-              </Link>
-            </p>
-          )}
-        </div>
-        {result.ok && (
-          <p className="text-sm text-muted-foreground">
-            {result.data.total} {result.data.total === 1 ? "place" : "places"}
-          </p>
+  const top = (
+    <div className="mb-5 mt-4">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-[1.7rem]">
+        {heading}
+      </h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {result.ok &&
+          `${result.data.total} ${result.data.total === 1 ? "place" : "places"}`}
+        {destination && (
+          <>
+            {result.ok && " · "}Quickest to reach {destination} first.{" "}
+            <Link
+              href={`/listings?${withoutDestination}`}
+              className="font-semibold text-foreground underline underline-offset-4"
+            >
+              Remove destination
+            </Link>
+          </>
         )}
-      </div>
+      </p>
+    </div>
+  );
 
-      {!result.ok && (
-        <p className="rounded-xl bg-danger-soft p-4 text-danger">
-          {result.message}
-        </p>
-      )}
+  if (!result.ok) {
+    return (
+      <>
+        {top}
+        <p className="rounded-xl bg-danger-soft p-4 text-danger">{result.message}</p>
+      </>
+    );
+  }
 
-      {result.ok && result.data.items.length === 0 && (
+  if (result.data.items.length === 0) {
+    return (
+      <>
+        {top}
         <div className="flex flex-col items-center gap-3 px-6 py-20 text-center">
-          <SearchX
-            className="size-10 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <p className="font-display text-xl font-semibold">
-            No places match these filters
-          </p>
+          <SearchX className="size-10 text-muted-foreground" aria-hidden="true" />
+          <p className="text-xl font-bold">No places match these filters</p>
           <p className="max-w-sm text-muted-foreground">
             Try a higher rent, another city, or fewer filters.
           </p>
-          <Link
-            href="/listings"
-            className={buttonVariants({ variant: "outline" })}
-          >
+          <Link href="/listings" className={buttonVariants({ variant: "outline" })}>
             Clear filters
           </Link>
         </div>
-      )}
+      </>
+    );
+  }
 
-      {result.ok && result.data.items.length > 0 && (
-        <>
-          <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {result.data.items.map((listing) => (
-              <ListingCardView key={listing.id} listing={listing} />
-            ))}
-          </div>
+  const bottom =
+    result.data.totalPages > 1 ? (
+      <nav
+        className="mt-12 flex items-center justify-center gap-4 text-sm"
+        aria-label="Pages"
+      >
+        {result.data.page > 1 && (
+          <Link
+            href={pageHref(result.data.page - 1)}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <ChevronLeft /> Previous
+          </Link>
+        )}
+        <span className="text-muted-foreground">
+          Page {result.data.page} of {result.data.totalPages}
+        </span>
+        {result.data.page < result.data.totalPages && (
+          <Link
+            href={pageHref(result.data.page + 1)}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Next <ChevronRight />
+          </Link>
+        )}
+      </nav>
+    ) : null;
 
-          {result.data.totalPages > 1 && (
-            <nav
-              className="mt-12 flex items-center justify-center gap-4 text-sm"
-              aria-label="Pages"
-            >
-              {result.data.page > 1 && (
-                <Link
-                  href={pageHref(result.data.page - 1)}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  <ChevronLeft /> Previous
-                </Link>
-              )}
-              <span className="text-muted-foreground">
-                Page {result.data.page} of {result.data.totalPages}
-              </span>
-              {result.data.page < result.data.totalPages && (
-                <Link
-                  href={pageHref(result.data.page + 1)}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  Next <ChevronRight />
-                </Link>
-              )}
-            </nav>
-          )}
-        </>
-      )}
-    </>
+  return (
+    <ResultsView
+      listings={result.data.items}
+      destination={
+        hasDestination
+          ? { latitude: Number(values.destLat), longitude: Number(values.destLng) }
+          : null
+      }
+      top={top}
+      bottom={bottom}
+    />
   );
 }

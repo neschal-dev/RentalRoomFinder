@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 // The tabs in the header. A tab is lit when the page shows that kind of place.
 const TABS = [
-  { label: "All", href: "/", type: null, icon: LayoutGrid },
+  { label: "All", href: "/listings", type: null, icon: LayoutGrid },
   {
     label: "Rooms",
     href: "/listings?propertyType=room",
@@ -35,12 +35,12 @@ export function CategoryTabs({ className }: { className?: string }) {
   return (
     <nav
       aria-label="Kinds of places"
-      className={cn("flex items-center gap-6 sm:gap-8", className)}
+      className={cn("flex items-center gap-8", className)}
     >
       {TABS.map(({ label, href, type: tabType, icon: Icon }) => {
         const active =
           tabType === null
-            ? pathname === "/"
+            ? pathname === "/" || (pathname === "/listings" && !type)
             : pathname === "/listings" && type === tabType;
         return (
           <Link
@@ -48,13 +48,13 @@ export function CategoryTabs({ className }: { className?: string }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-2 border-b-2 py-3 text-sm font-medium transition-colors",
+              "flex shrink-0 flex-col items-center gap-1.5 border-b-2 px-1 pb-2.5 pt-3 text-xs font-semibold transition-colors",
               active
                 ? "border-foreground text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground",
+                : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
             )}
           >
-            <Icon className="size-4" aria-hidden="true" />
+            <Icon className="size-6" strokeWidth={1.5} aria-hidden="true" />
             {label}
           </Link>
         );

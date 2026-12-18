@@ -1,6 +1,6 @@
 import L from "leaflet";
 
-// The pin on every map: a teal dot with a white edge and a marigold centre.
+// The pin on every map: a black dot with a white edge and a marigold centre.
 // It is drawn with HTML and CSS (see .map-pin in globals.css), so no image files are needed.
 export const pinIcon = L.divIcon({
   className: "",
@@ -18,3 +18,19 @@ export function addTiles(map: L.Map) {
     maxZoom: 19,
   }).addTo(map);
 }
+
+// A rent price drawn as a small pill, for the results map. `active` turns it black.
+export function pricePin(label: string, active: boolean) {
+  return L.divIcon({
+    className: "",
+    html: `<div class="price-pin" data-active="${active}">${label}</div>`,
+    iconSize: [0, 0],
+  });
+}
+
+// A blue dot with a halo, for the destination the tenant chose.
+export const destinationIcon = L.divIcon({
+  className: "",
+  html: '<div class="destination-pin"></div>',
+  iconSize: [0, 0],
+});

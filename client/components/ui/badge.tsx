@@ -12,7 +12,7 @@ const badgeVariants = cva(
         success: "bg-success-soft text-success",
         warning: "bg-warning-soft text-warning",
         danger: "bg-danger-soft text-danger",
-        solid: "bg-foreground/85 text-background",
+        solid: "bg-foreground text-background",
       },
     },
     defaultVariants: { tone: "neutral" },

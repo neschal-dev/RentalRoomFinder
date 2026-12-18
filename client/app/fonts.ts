@@ -1,13 +1,9 @@
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 
-// Headings and prices: a grotesque with some character.
-export const display = Bricolage_Grotesque({
-  variable: "--font-display",
-  subsets: ["latin"],
-});
-
-// Everything else: a clean, friendly sans that stays readable at small sizes.
-export const body = Figtree({
+// One family for the whole site. Weights 400-800 give us body text, labels and bold headings.
+// Plus Jakarta Sans has no Nepali (Devanagari) letters, so text in Nepali would fall back
+// to the system font. Add a Devanagari font here if we translate the site later.
+export const sans = Plus_Jakarta_Sans({
   variable: "--font-body",
   subsets: ["latin"],
 });

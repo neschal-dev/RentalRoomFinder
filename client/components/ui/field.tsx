@@ -7,20 +7,20 @@ import type {
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full rounded-lg border border-border bg-card px-3 text-sm placeholder:text-muted-foreground/70 disabled:opacity-50";
+  "w-full rounded-xl border border-border bg-card px-3.5 text-sm transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/30 focus:border-foreground disabled:opacity-50";
 
 export function Input({
   className,
   ...props
 }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(control, "h-10", className)} {...props} />;
+  return <input className={cn(control, "h-11", className)} {...props} />;
 }
 
 export function Textarea({
   className,
   ...props
 }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cn(control, "py-2.5", className)} {...props} />;
+  return <textarea className={cn(control, "py-3", className)} {...props} />;
 }
 
 // A native dropdown. It keeps the phone's own picker, which is the best one on mobile.
@@ -28,7 +28,7 @@ export function Select({
   className,
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cn(control, "h-10", className)} {...props} />;
+  return <select className={cn(control, "h-11", className)} {...props} />;
 }
 
 // A label above a control, with an optional hint underneath.
