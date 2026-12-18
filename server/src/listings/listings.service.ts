@@ -126,6 +126,11 @@ export class ListingsService {
         'sort=travel_time needs a destination (destLat and destLng)',
       );
     }
+    if (query.maxTravelMinutes !== undefined && !hasDestination) {
+      throw new BadRequestException(
+        'maxTravelMinutes needs a destination (destLat and destLng)',
+      );
+    }
     const sort = hasDestination ? 'travel_time' : (query.sort ?? 'newest');
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
@@ -196,19 +201,28 @@ export class ListingsService {
         .all();
 
       const offset = (page - 1) * pageSize;
+      const limit = query.maxTravelMinutes;
+      const candidates = rows.map((row) => ({
+        id: row.id,
+        lat: row.latitude,
+        lon: row.longitude,
+      }));
+      // With a time limit every room must be ranked (not only the first page), because the
+      // number of rooms inside the limit is not known until they are all worked out.
       const ranked = this.routing.rank(
         destination,
-        rows.map((row) => ({
-          id: row.id,
-          lat: row.latitude,
-          lon: row.longitude,
-        })),
-        offset + pageSize,
+        candidates,
+        limit === undefined ? offset + pageSize : candidates.length,
       );
+      const inside =
+        limit === undefined
+          ? ranked
+          : ranked.filter((r) => r.minutes !== null && r.minutes <= limit);
+      const matching = limit === undefined ? total : inside.length;
 
       const byId = new Map(rows.map((row) => [row.id, row]));
       return {
-        items: ranked.slice(offset).map(({ id, minutes }) => {
+        items: inside.slice(offset, offset + pageSize).map(({ id, minutes }) => {
           const row = byId.get(id)!;
           return {
             ...toPublicCard(row),
@@ -218,8 +232,8 @@ export class ListingsService {
         }),
         page,
         pageSize,
-        total,
-        totalPages: Math.ceil(total / pageSize),
+        total: matching,
+        totalPages: Math.ceil(matching / pageSize),
       };
     }
 

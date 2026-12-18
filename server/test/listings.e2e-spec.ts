@@ -944,6 +944,29 @@ describe('searching by travel time', () => {
     expect(res.body.total).toBe(3);
   });
 
+  it('keeps only the rooms within maxTravelMinutes, and counts only those', async () => {
+    await wipe();
+    await room('far', lons[3]!); // 6 minutes
+    await room('near', lons[1]!); // 2 minutes
+    await room('mid', lons[2]!); // 4 minutes
+    await room('lost', 86.5, 28.5); // no travel time, so never "within" a limit
+
+    const res = await http()
+      .get('/listings')
+      .query({ destLat: LAT, destLng: lons[0], maxTravelMinutes: 4 })
+      .expect(200);
+    expect(res.body.items.map((i: { title: string }) => i.title)).toEqual([
+      'near',
+      'mid',
+    ]);
+    expect(res.body.total).toBe(2);
+    expect(res.body.totalPages).toBe(1);
+  });
+
+  it('refuses maxTravelMinutes without a destination', async () => {
+    await http().get('/listings').query({ maxTravelMinutes: 10 }).expect(400);
+  });
+
   it('still shows a room with no road nearby, after the others, with null minutes', async () => {
     await wipe();
     await room('near', lons[1]!);

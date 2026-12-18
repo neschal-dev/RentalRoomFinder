@@ -51,6 +51,7 @@ export function searchSample(query: URLSearchParams): SearchResponse {
     query.get("destLat") && query.get("destLng")
       ? { latitude: num("destLat")!, longitude: num("destLng")! }
       : null;
+  const within = num("maxTravelMinutes");
   const sort = destination ? "travel_time" : (query.get("sort") ?? "newest");
   const page = Math.max(1, num("page") ?? 1);
 
@@ -72,6 +73,8 @@ export function searchSample(query: URLSearchParams): SearchResponse {
       ...l,
       travelMinutes: destination ? demoMinutes(l, destination) : undefined,
     }))
+    // "Within N minutes" keeps only rooms with a travel time inside the limit.
+    .filter((l) => within === undefined || l.travelMinutes! <= within)
     .sort((a, b) =>
       sort === "travel_time"
         ? a.travelMinutes! - b.travelMinutes!

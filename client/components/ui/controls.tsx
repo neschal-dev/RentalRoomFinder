@@ -86,7 +86,10 @@ export function Stepper({
       >
         <Minus className="size-4" />
       </button>
-      <span className="min-w-12 text-center font-semibold tabular" aria-live="polite">
+      <span
+        className="min-w-12 text-center font-semibold tabular"
+        aria-live="polite"
+      >
         {value === 0 ? "Any" : `${value}+`}
       </span>
       <button
@@ -120,6 +123,7 @@ export function MoneyInput({
     <label className="flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-3 focus-within:border-foreground">
       <span className="text-sm font-medium text-muted-foreground">Rs</span>
       <input
+        data-bare
         aria-label={label}
         // Not type="number": that gives tiny arrows, accepts "e" and scrolls on the mouse wheel.
         type="text"
@@ -128,7 +132,9 @@ export function MoneyInput({
         autoFocus={autoFocus}
         value={value === "" ? "" : Number(value).toLocaleString("en-IN")}
         placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 8))}
+        onChange={(e) =>
+          onChange(e.target.value.replace(/\D/g, "").slice(0, 8))
+        }
         className="min-w-0 flex-1 bg-transparent text-sm font-semibold tabular outline-none focus-visible:outline-none placeholder:font-normal placeholder:text-muted-foreground/70"
       />
     </label>

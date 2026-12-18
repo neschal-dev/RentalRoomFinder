@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
-import { FilterBar } from "@/components/filter-bar";
+import { SearchStrip } from "@/components/search/search-strip";
 import { ResultsView } from "@/components/results-view";
 import { buttonVariants } from "@/components/ui/button";
 import { fetchSearch } from "@/lib/server-data";
@@ -25,6 +25,7 @@ const FILTER_KEYS = [
   "petsAllowed",
   "destLat",
   "destLng",
+  "maxTravelMinutes",
   "sort",
   "page",
 ];
@@ -40,11 +41,9 @@ function one(params: Params, key: string): string {
 export default function ListingsPage({ searchParams }: PageProps<"/listings">) {
   return (
     <main className="mx-auto w-full max-w-[100rem] flex-1 px-4 pb-16 sm:px-6">
-      <div className="py-1">
-        <Suspense fallback={<div className="h-[5.25rem]" />}>
-          <FilterBar />
-        </Suspense>
-      </div>
+      <Suspense fallback={<div className="h-[5.5rem]" />}>
+        <SearchStrip />
+      </Suspense>
       <Suspense
         fallback={<p className="pt-6 text-muted-foreground">Loading places…</p>}
       >
@@ -69,6 +68,7 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
   else {
     delete values.destLat;
     delete values.destLng;
+    delete values.maxTravelMinutes;
   }
   const query = new URLSearchParams(values);
   const result = await fetchSearch(query);
@@ -77,9 +77,13 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
   const withoutDestination = new URLSearchParams(query);
   withoutDestination.delete("destLat");
   withoutDestination.delete("destLng");
+  withoutDestination.delete("maxTravelMinutes");
   withoutDestination.delete("page");
+  // The name shown for the destination comes from the address ("dn"), which only the page uses.
+  // The server never sees it, because it is not one of the filters above.
   const destination = hasDestination
-    ? destinationName(Number(values.destLat), Number(values.destLng))
+    ? one(params, "dn") ||
+      destinationName(Number(values.destLat), Number(values.destLng))
     : null;
 
   // Link to another page, keeping the filters.
@@ -122,7 +126,9 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
     return (
       <>
         {top}
-        <p className="rounded-xl bg-danger-soft p-4 text-danger">{result.message}</p>
+        <p className="rounded-xl bg-danger-soft p-4 text-danger">
+          {result.message}
+        </p>
       </>
     );
   }
@@ -132,12 +138,18 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
       <>
         {top}
         <div className="flex flex-col items-center gap-3 px-6 py-20 text-center">
-          <SearchX className="size-10 text-muted-foreground" aria-hidden="true" />
+          <SearchX
+            className="size-10 text-muted-foreground"
+            aria-hidden="true"
+          />
           <p className="text-xl font-bold">No places match these filters</p>
           <p className="max-w-sm text-muted-foreground">
             Try a higher rent, another city, or fewer filters.
           </p>
-          <Link href="/listings" className={buttonVariants({ variant: "outline" })}>
+          <Link
+            href="/listings"
+            className={buttonVariants({ variant: "outline" })}
+          >
             Clear filters
           </Link>
         </div>
@@ -178,7 +190,10 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
       listings={result.data.items}
       destination={
         hasDestination
-          ? { latitude: Number(values.destLat), longitude: Number(values.destLng) }
+          ? {
+              latitude: Number(values.destLat),
+              longitude: Number(values.destLng),
+            }
           : null
       }
       top={top}

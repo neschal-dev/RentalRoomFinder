@@ -1,5 +1,3 @@
-import { destinationName } from "@/lib/destinations";
-
 // Everything a tenant can set in the search, kept together in one object.
 // It is turned into the page address by toQuery(), and back by stateFromParams().
 export type SearchState = {
@@ -13,7 +11,9 @@ export type SearchState = {
   parking: string;
   pets: boolean;
   sort: string;
-  destination: { latitude: number; longitude: number } | null;
+  // `name` is only for showing ("Near Thamel"); the server uses the two numbers.
+  destination: { latitude: number; longitude: number; name?: string } | null;
+  maxMinutes: number; // only rooms within this many minutes; 0 means no limit
 };
 
 export const EMPTY_SEARCH: SearchState = {
@@ -28,13 +28,17 @@ export const EMPTY_SEARCH: SearchState = {
   pets: false,
   sort: "newest",
   destination: null,
+  maxMinutes: 0,
 };
 
 // Reads the filters out of the page address. `get` is searchParams.get.
-export function stateFromParams(get: (key: string) => string | null): SearchState {
+export function stateFromParams(
+  get: (key: string) => string | null,
+): SearchState {
   const lat = Number(get("destLat"));
   const lng = Number(get("destLng"));
-  const hasDestination = get("destLat") && get("destLng") && !isNaN(lat) && !isNaN(lng);
+  const hasDestination =
+    get("destLat") && get("destLng") && !isNaN(lat) && !isNaN(lng);
   return {
     city: get("city") ?? "",
     propertyType: get("propertyType") ?? "",
@@ -46,7 +50,10 @@ export function stateFromParams(get: (key: string) => string | null): SearchStat
     parking: get("parking") ?? "",
     pets: get("petsAllowed") === "true",
     sort: get("sort") || "newest",
-    destination: hasDestination ? { latitude: lat, longitude: lng } : null,
+    destination: hasDestination
+      ? { latitude: lat, longitude: lng, name: get("dn") ?? undefined }
+      : null,
+    maxMinutes: Number(get("maxTravelMinutes") ?? 0) || 0,
   };
 }
 
@@ -66,6 +73,9 @@ export function toQuery(state: SearchState): URLSearchParams {
     // A destination sorts by travel time by itself, so no sort is sent with it.
     query.set("destLat", state.destination.latitude.toFixed(5));
     query.set("destLng", state.destination.longitude.toFixed(5));
+    if (state.destination.name) query.set("dn", state.destination.name);
+    if (state.maxMinutes)
+      query.set("maxTravelMinutes", String(state.maxMinutes));
   } else if (state.sort !== "newest") {
     query.set("sort", state.sort);
   }
@@ -83,20 +93,4 @@ export function extraFilterCount(state: SearchState): number {
     state.pets,
     state.sort !== "newest" && !state.destination,
   ].filter(Boolean).length;
-}
-
-// The short words shown on the search pill: "Banepa", "Any type", "Up to Rs 15,000".
-export function summarize(state: SearchState) {
-  return {
-    where: state.city || "Anywhere",
-    type: state.propertyType
-      ? state.propertyType.charAt(0).toUpperCase() + state.propertyType.slice(1)
-      : "Any type",
-    rent: state.maxPrice
-      ? `Up to Rs ${Number(state.maxPrice).toLocaleString("en-IN")}`
-      : "Any rent",
-    travel: state.destination
-      ? destinationName(state.destination.latitude, state.destination.longitude)
-      : null,
-  };
 }

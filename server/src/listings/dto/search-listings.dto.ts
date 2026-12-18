@@ -105,6 +105,14 @@ export class SearchListingsDto {
   @IsLongitude()
   destLng?: number;
 
+  // Only rooms reachable within this many minutes. Needs a destination.
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(240)
+  maxTravelMinutes?: number;
+
   @IsOptional()
   @IsIn(SORT_OPTIONS)
   sort?: ListingSort;

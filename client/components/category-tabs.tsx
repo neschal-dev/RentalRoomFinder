@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 // The tabs in the header. A tab is lit when the page shows that kind of place.
 const TABS = [
-  { label: "All", href: "/listings", type: null, icon: LayoutGrid },
+  { label: "All", href: "/", type: null, icon: LayoutGrid },
   {
     label: "Rooms",
     href: "/listings?propertyType=room",
@@ -30,12 +30,26 @@ const TABS = [
 
 export function CategoryTabs({ className }: { className?: string }) {
   const pathname = usePathname();
-  const type = useSearchParams().get("propertyType");
+  const params = useSearchParams();
+  const type = params.get("propertyType");
+
+  // On the results page a tab keeps the other filters (city, rent...) and only changes the type.
+  function hrefFor(tabType: string | null, fallback: string) {
+    if (pathname !== "/listings") return fallback;
+    const next = new URLSearchParams(params);
+    next.delete("page");
+    if (tabType) next.set("propertyType", tabType);
+    else next.delete("propertyType");
+    return `/listings?${next}`;
+  }
 
   return (
     <nav
       aria-label="Kinds of places"
-      className={cn("flex items-center gap-8", className)}
+      className={cn(
+        "flex h-full items-stretch justify-center gap-6 sm:gap-9",
+        className,
+      )}
     >
       {TABS.map(({ label, href, type: tabType, icon: Icon }) => {
         const active =
@@ -45,10 +59,10 @@ export function CategoryTabs({ className }: { className?: string }) {
         return (
           <Link
             key={label}
-            href={href}
+            href={hrefFor(tabType, href)}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex shrink-0 flex-col items-center gap-1.5 border-b-2 px-1 pb-2.5 pt-3 text-xs font-semibold transition-colors",
+              "flex shrink-0 flex-col items-center justify-center gap-1.5 border-b-2 px-1 text-xs font-semibold transition-colors",
               active
                 ? "border-foreground text-foreground"
                 : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",

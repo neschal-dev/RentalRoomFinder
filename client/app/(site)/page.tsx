@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { CategoryTabs } from "@/components/category-tabs";
 import { FloatingMap } from "@/components/map/floating-map";
-import { HeroSearch } from "@/components/search/hero-search";
+import { PlaceSearch } from "@/components/search/place-search";
+import { QuickPicks } from "@/components/search/quick-picks";
 import { ListingRow } from "@/components/listing-row";
 import { fetchSearch } from "@/lib/server-data";
 import { CITIES } from "@/lib/listings";
@@ -16,24 +16,25 @@ export default function Home() {
         {CITIES.at(-1)}
       </h1>
       <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">
-        Rooms, flats and houses posted by owners. Pick where you need to get to
-        and see the quickest places first.
+        Rooms, flats and houses posted by owners. Tell us where you study or
+        work and see the quickest places to reach first.
       </p>
 
-      <div className="mx-auto mt-8 max-w-5xl">
-        <Suspense fallback={<div className="h-[4.5rem] rounded-full border border-border" />}>
-          <HeroSearch />
-        </Suspense>
-      </div>
-
-      <div className="mt-6 flex justify-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <Suspense fallback={<div className="h-[4.25rem]" />}>
-          <CategoryTabs />
+      <div className="mx-auto mt-8 max-w-3xl">
+        <Suspense
+          fallback={
+            <div className="h-[4.5rem] rounded-full border border-border" />
+          }
+        >
+          <PlaceSearch variant="hero" />
+          <QuickPicks />
         </Suspense>
       </div>
 
       <Suspense
-        fallback={<p className="mt-10 text-muted-foreground">Loading places…</p>}
+        fallback={
+          <p className="mt-10 text-muted-foreground">Loading places…</p>
+        }
       >
         <Rows />
       </Suspense>

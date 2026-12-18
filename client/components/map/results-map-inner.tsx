@@ -23,7 +23,12 @@ const label = (price: number) => `Rs ${price.toLocaleString("en-IN")}`;
 
 // The map next to the results: one price pill per place. It talks to Leaflet directly,
 // which only works in the browser, so it is loaded through results-map.tsx.
-export default function ResultsMapInner({ places, activeId, onSelect, destination }: ResultsMapProps) {
+export default function ResultsMapInner({
+  places,
+  activeId,
+  onSelect,
+  destination,
+}: ResultsMapProps) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
@@ -39,7 +44,11 @@ export default function ResultsMapInner({ places, activeId, onSelect, destinatio
     const element = box.current;
     if (!element) return;
     const pins = markers.current;
-    const map = L.map(element, { center: [27.7, 85.33], zoom: 12, zoomControl: false });
+    const map = L.map(element, {
+      center: [27.7, 85.33],
+      zoom: 12,
+      zoomControl: false,
+    });
     L.control.zoom({ position: "bottomright" }).addTo(map);
     addTiles(map);
     // A click on the empty map clears the chosen place.
@@ -47,12 +56,15 @@ export default function ResultsMapInner({ places, activeId, onSelect, destinatio
     layerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
     // The floating panel can be resized, so the map re-measures itself when its box changes.
-    const watcher = new ResizeObserver(() => map.invalidateSize());
+    const watcher = new ResizeObserver(() => {
+      // Ignore a resize that arrives while the map is being taken down.
+      if (mapRef.current === map && element.isConnected) map.invalidateSize();
+    });
     watcher.observe(element);
     return () => {
       watcher.disconnect();
-      map.remove();
       mapRef.current = null;
+      map.remove();
       layerRef.current = null;
       pins.clear();
     };
@@ -88,7 +100,7 @@ export default function ResultsMapInner({ places, activeId, onSelect, destinatio
       points.push([destination.latitude, destination.longitude]);
     }
     if (points.length > 0) {
-      map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 15 });
+      map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 15, animate: false });
     }
   }, [places, destination]);
 

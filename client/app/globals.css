@@ -87,6 +87,10 @@ h3 {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+/* An input drawn inside a box that shows the focus itself (the box border turns black). */
+input[data-bare]:focus-visible {
+  outline: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   * {

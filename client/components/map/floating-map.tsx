@@ -41,6 +41,8 @@ export function FloatingMap({
   label: string; // for example "13 places"
 }) {
   const [mode, setMode] = useState<Mode>("open");
+  // False until the remembered size is read, so a phone never builds a map it then hides.
+  const [ready, setReady] = useState(false);
   const [size, setSize] = useState<Size>({ width: 400, height: 300 });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const drag = useRef<{ x: number; y: number; size: Size } | null>(null);
@@ -58,6 +60,7 @@ export function FloatingMap({
     } catch {
       /* storage can be blocked; the default size is fine */
     }
+    setReady(true);
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
 
@@ -116,6 +119,8 @@ export function FloatingMap({
     drag.current = null;
   }
 
+  if (!ready) return null;
+
   if (mode === "closed") {
     return (
       <button
@@ -153,13 +158,16 @@ export function FloatingMap({
     >
       <div className="flex h-11 shrink-0 items-center justify-between border-b border-border pl-4 pr-2">
         <p className="truncate text-sm font-semibold">
-          Map <span className="font-normal text-muted-foreground">· {label}</span>
+          Map{" "}
+          <span className="font-normal text-muted-foreground">· {label}</span>
         </p>
         <div className="flex items-center">
           {!full && (
             <button
               type="button"
-              aria-label={isLarge ? "Make the map smaller" : "Make the map bigger"}
+              aria-label={
+                isLarge ? "Make the map smaller" : "Make the map bigger"
+              }
               className={iconButton}
               onClick={() => {
                 const next = isLarge ? SMALL : LARGE;
@@ -167,7 +175,11 @@ export function FloatingMap({
                 remember({ size: next });
               }}
             >
-              {isLarge ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+              {isLarge ? (
+                <Minimize2 className="size-4" />
+              ) : (
+                <Maximize2 className="size-4" />
+              )}
             </button>
           )}
           <button
@@ -209,7 +221,11 @@ export function FloatingMap({
                 <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-muted">
                   {selected.cover?.mediaType === "image" && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={selected.cover.url} alt="" className="size-full object-cover" />
+                    <img
+                      src={selected.cover.url}
+                      alt=""
+                      className="size-full object-cover"
+                    />
                   )}
                 </div>
                 <div className="min-w-0 pr-6 text-sm leading-snug">
@@ -217,7 +233,9 @@ export function FloatingMap({
                     {selected.propertyType} in {selected.area}
                   </p>
                   <p>
-                    <span className="font-bold">{formatPrice(selected.rentPrice)}</span>
+                    <span className="font-bold">
+                      {formatPrice(selected.rentPrice)}
+                    </span>
                     <span className="text-muted-foreground"> month</span>
                   </p>
                 </div>
