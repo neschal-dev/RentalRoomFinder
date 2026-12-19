@@ -50,6 +50,10 @@ export const env = {
   cloudinary: readCloudinary(), // where photos and videos are stored
   // The road network for travel-time search. Optional: without it that search is switched off.
   graphFile: process.env['GRAPH_FILE'] ?? 'data/graph.json',
+  // Where place-name suggestions come from. Photon is a free search over OpenStreetMap that is
+  // built for "suggest as you type". Optional: without internet the suggestions are simply empty.
+  placesSearchUrl:
+    process.env['PLACES_SEARCH_URL'] ?? 'https://photon.komoot.io/api/',
 };
 
 // All variables were checked above. If any is missing, stop now with one clear message.

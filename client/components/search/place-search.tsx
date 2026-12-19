@@ -15,6 +15,8 @@ import { MapPickDialog } from "@/components/search/map-pick-dialog";
 import { MoneyInput } from "@/components/ui/controls";
 import { Popover } from "@/components/ui/popover";
 import { KIND_HINT, POPULAR, suggest, type Place } from "@/lib/places";
+import { useLivePlaces } from "@/lib/use-live-places";
+import { mergePlaces } from "@/lib/use-live-places";
 import { stateFromParams, toQuery, type SearchState } from "@/lib/search-state";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +62,10 @@ export function PlaceSearch({ variant }: { variant: "hero" | "bar" }) {
   }, []);
 
   // What the list shows: matching places, then the two actions. Empty text shows popular places.
-  const matches = text.trim() ? suggest(text) : POPULAR;
+  // Our own list answers at once; real places from the map data are added when they arrive.
+  const live = useLivePlaces(text);
+  const local = text.trim() ? suggest(text) : POPULAR;
+  const matches = text.trim() ? mergePlaces(local, live) : local;
   const rows: Row[] = [
     ...matches.map((place): Row => ({ type: "place", place })),
     { type: "locate" },
@@ -373,7 +378,7 @@ export function PlaceSearch({ variant }: { variant: "hero" | "bar" }) {
                   : "Pick on the map";
             const hint =
               row.type === "place"
-                ? KIND_HINT[row.place.kind]
+                ? (row.place.detail ?? KIND_HINT[row.place.kind])
                 : row.type === "locate"
                   ? "Rooms quickest to reach from where you are"
                   : "Click the exact spot you need to get to";
@@ -387,7 +392,7 @@ export function PlaceSearch({ variant }: { variant: "hero" | "bar" }) {
               );
             return (
               <li
-                key={label}
+                key={`${label}-${i}`}
                 id={`${listId}-${i}`}
                 role="option"
                 aria-selected={i === highlight}

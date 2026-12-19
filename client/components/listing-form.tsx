@@ -50,6 +50,7 @@ import {
 } from "@/lib/listings";
 import { SAMPLE_FACILITIES } from "@/lib/sample-listings";
 import { suggest } from "@/lib/places";
+import { mergePlaces, useLivePlaces } from "@/lib/use-live-places";
 import { cn } from "@/lib/utils";
 
 // Posting a place is five short steps instead of one long page. A preview card on the right
@@ -905,7 +906,10 @@ function PlaceJump({
 }) {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
-  const matches = suggest(text, 5).filter((p) => p.kind !== "city");
+  const live = useLivePlaces(text);
+  const matches = mergePlaces(suggest(text, 5), live, 7).filter(
+    (p) => p.kind !== "city",
+  );
 
   return (
     <div className="relative">
@@ -937,9 +941,9 @@ function PlaceJump({
                 className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-muted"
               >
                 <span className="font-medium">{p.name}</span>
-                <span className="text-xs text-muted-foreground">
+                <span className="ml-3 truncate text-xs text-muted-foreground">
                   {p.kind === "place"
-                    ? "Move the pin here"
+                    ? (p.detail ?? "Move the pin here")
                     : "Fill in the area"}
                 </span>
               </button>

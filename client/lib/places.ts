@@ -12,6 +12,7 @@ export type Place = {
   kind: PlaceKind;
   latitude?: number; // only places have coordinates
   longitude?: number;
+  detail?: string; // live results only: "Kirtipur, Kathmandu", tells two same-named places apart
 };
 
 const place = (name: string, latitude: number, longitude: number): Place => ({
