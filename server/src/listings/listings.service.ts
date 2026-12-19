@@ -9,6 +9,7 @@ import {
 import { and } from '@prisma/orm-postgres/orm-client';
 import type { LocalUser } from '../auth/types/local-user.type.js';
 import { db } from '../prisma/db.js';
+import { PricingService } from '../pricing/pricing.service.js';
 import { RoutingService } from '../routing/routing.service.js';
 import type { CreateListingDto } from './dto/create-listing.dto.js';
 import type { SearchListingsDto } from './dto/search-listings.dto.js';
@@ -39,6 +40,7 @@ const MAX_RANKED_LISTINGS = 5000;
 export class ListingsService {
   constructor(
     @Inject(RoutingService) private readonly routing: RoutingService,
+    @Inject(PricingService) private readonly pricing: PricingService,
   ) {}
 
   // -------------------------------------------------------------------------
@@ -96,6 +98,7 @@ export class ListingsService {
       return listing.id;
     });
 
+    await this.pricing.refresh(listingId);
     return this.getFull(listingId);
   }
 
@@ -280,6 +283,15 @@ export class ListingsService {
     if (!row) {
       throw new NotFoundException('Listing not found');
     }
+    // A saved fair price older than a day is calculated again, because other listings came and went.
+    if (this.pricing.isStale(row)) {
+      await this.pricing.refresh(id);
+      const fresh = await db.orm.public.Listing.where({ id })
+        .include('media', (m) => m.orderBy((x) => x.sortOrder.asc()))
+        .include('facilities', (f) => f.include('facility'))
+        .first();
+      if (fresh) return toPublicDetail(fresh);
+    }
     return toPublicDetail(row);
   }
 
@@ -382,6 +394,8 @@ export class ListingsService {
       }
     });
 
+    // Rent, place, size or bedrooms may have changed, so the fair price may have too.
+    await this.pricing.refresh(id);
     return this.getFull(id);
   }
 
@@ -422,6 +436,7 @@ export class ListingsService {
       status: 'active',
       expiresAt: expiryFromNow(LISTING_DURATION_DAYS),
     });
+    await this.pricing.refresh(id); // it is a neighbour again, and the market has moved
     return this.getFull(id);
   }
 

@@ -342,6 +342,27 @@ export function getSampleListings(): MyListing[] {
   return cached;
 }
 
+// Made-up fair price results so the demo shows every label (the real ones come from the server).
+function sampleFairPrice(index: number, rent: number) {
+  const ratios = [0.8, 1, 1.25, 1.05, null];
+  const ratio = ratios[index % ratios.length]!;
+  if (ratio === null)
+    return {
+      fairPriceLabel: "not_enough_data" as const,
+      benchmarkPrice: null,
+      comparableCount: 2,
+    };
+  return {
+    fairPriceLabel: (ratio < 0.85
+      ? "below"
+      : ratio > 1.15
+        ? "above"
+        : "fair") as "below" | "fair" | "above",
+    benchmarkPrice: Math.round(rent / ratio / 100) * 100,
+    comparableCount: 7,
+  };
+}
+
 function buildSamples(): MyListing[] {
   return ROWS.map((row, index) => {
     const status: ListingStatus = row.status ?? "active";
@@ -371,6 +392,7 @@ function buildSamples(): MyListing[] {
       locationRadiusMeters: index % 3 === 0 ? null : 400,
       availableFrom: daysFromNow(Math.max(row.availableInDays, 0)).slice(0, 10),
       createdAt: daysFromNow(-row.postedDaysAgo),
+      ...sampleFairPrice(index, row.rentPrice),
       updatedAt: daysFromNow(-row.postedDaysAgo),
       status: expired ? "expired" : status,
       expiresAt: daysFromNow(expired ? -2 : 30 - row.postedDaysAgo),

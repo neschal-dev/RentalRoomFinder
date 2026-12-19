@@ -12,6 +12,7 @@ import { createInterface } from 'node:readline/promises';
 import { env } from '../src/env.js';
 import { db } from '../src/prisma/db.js';
 import { distanceKm } from '../src/routing/geo.js';
+import { PricingService } from '../src/pricing/pricing.service.js';
 import { loadRoadGraph } from '../src/routing/road-graph.js';
 
 const SEED_OWNER_CLERK_ID = 'seed_sample_owner';
@@ -386,6 +387,9 @@ async function seed(skipQuestion: boolean) {
     }
     perCity[fields.city] = (perCity[fields.city] ?? 0) + 1;
   }
+
+  // Every room needs its fair price, which depends on the other rooms, so it is done last.
+  await new PricingService().refreshAll();
 
   console.log(`Added ${ROOM_COUNT} sample rooms:`, perCity);
 }

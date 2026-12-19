@@ -11,6 +11,7 @@ import {
   Ruler,
   X,
 } from "lucide-react";
+import { FairPricePanel } from "@/components/fair-price";
 import { Gallery } from "@/components/gallery";
 import { ListingMap } from "@/components/map/listing-map";
 import { fetchDetail } from "@/lib/server-data";
@@ -168,6 +169,12 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 a month
               </span>
             </p>
+            <FairPricePanel
+              label={listing.fairPriceLabel}
+              benchmarkPrice={listing.benchmarkPrice}
+              comparableCount={listing.comparableCount}
+              rentPrice={listing.rentPrice}
+            />
             <dl className="space-y-3 border-t border-border pt-5 text-sm">
               <Fact
                 icon={<CalendarDays />}

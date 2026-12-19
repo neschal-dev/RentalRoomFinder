@@ -554,9 +554,6 @@ describe('searching and viewing', () => {
       'expiresAt',
       'updatedAt',
       'nearestNodeId',
-      'benchmarkPrice',
-      'fairPriceLabel',
-      'comparableCount',
       'fairPriceUpdatedAt',
     ];
     const detail = await http().get(`/listings/${ids['seed-1']}`).expect(200);
@@ -1030,5 +1027,66 @@ describe('searching by travel time', () => {
       .get('/listings')
       .query({ destLat: 123, destLng: lons[0] })
       .expect(400);
+  });
+});
+
+describe('fair price', () => {
+  // A corner of the valley no other test uses, so only these listings are neighbours.
+  const spot = { latitude: 27.62, longitude: 85.22, city: 'Kathmandu' };
+  const house = (rentPrice: number) =>
+    payload({ ...spot, propertyType: 'house', bedrooms: 3, rentPrice });
+  const created: Record<string, string> = {};
+
+  async function post(owner: string, rentPrice: number) {
+    const res = await http()
+      .post('/listings')
+      .set(as(owner))
+      .send(house(rentPrice))
+      .expect(201);
+    return res.body.id as string;
+  }
+
+  beforeAll(async () => {
+    await makeUser('fair-owner', true);
+  });
+
+  it('says "not enough data" while there are fewer than 3 neighbours', async () => {
+    created['a'] = await post('fair-owner', 30000);
+    created['b'] = await post('fair-owner', 31000);
+    const res = await http().get(`/listings/${created['a']}`).expect(200);
+    expect(res.body.fairPriceLabel).toBe('not_enough_data');
+    expect(res.body.benchmarkPrice).toBeNull();
+  });
+
+  it('labels a new listing against the median of its neighbours', async () => {
+    created['c'] = await post('fair-owner', 32000);
+    created['d'] = await post('fair-owner', 33000);
+    // neighbours of a cheap new listing: 30000, 31000, 32000, 33000 -> median 31500
+    created['cheap'] = await post('fair-owner', 20000);
+    const cheap = await http().get(`/listings/${created['cheap']}`).expect(200);
+    expect(cheap.body).toMatchObject({
+      fairPriceLabel: 'below',
+      benchmarkPrice: 31500,
+      comparableCount: 4,
+    });
+
+    created['dear'] = await post('fair-owner', 60000);
+    const dear = await http().get(`/listings/${created['dear']}`).expect(200);
+    expect(dear.body.fairPriceLabel).toBe('above');
+  });
+
+  it('shows the label on search cards and recalculates when the rent is edited', async () => {
+    const id = created['cheap']!;
+    const card = (
+      await http().get('/listings?propertyType=house&city=Kathmandu').expect(200)
+    ).body.items.find((i: { id: string }) => i.id === id);
+    expect(card.fairPriceLabel).toBe('below');
+
+    const edited = await http()
+      .patch(`/listings/${id}`)
+      .set(as('fair-owner'))
+      .send({ rentPrice: 32000 })
+      .expect(200);
+    expect(edited.body.fairPriceLabel).toBe('fair');
   });
 });

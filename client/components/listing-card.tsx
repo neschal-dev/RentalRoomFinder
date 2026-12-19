@@ -7,6 +7,7 @@ import {
   isNew,
   type ListingCard,
 } from "@/lib/listings";
+import { FairPriceBadge } from "@/components/fair-price";
 import { cn } from "@/lib/utils";
 
 // One place in a grid or a row. The photo does the talking, with no box around the card.
@@ -84,6 +85,7 @@ export function ListingCardView({
         <p className="pt-1">
           <span className="font-bold">{formatPrice(listing.rentPrice)}</span>
           <span className="text-muted-foreground"> month</span>
+          <FairPriceBadge label={listing.fairPriceLabel} />
         </p>
       </div>
     </Link>

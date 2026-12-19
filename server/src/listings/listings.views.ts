@@ -21,6 +21,9 @@ const PUBLIC_KEYS = [
   'area',
   'availableFrom',
   'createdAt',
+  'fairPriceLabel',
+  'benchmarkPrice',
+  'comparableCount',
 ] as const;
 
 // On top of that, the owner sees the life-cycle fields of their own listing,
@@ -46,8 +49,7 @@ type LocatedRow = {
 type PublicKey = (typeof PUBLIC_KEYS)[number];
 type OwnerKey = PublicKey | (typeof OWNER_EXTRA_KEYS)[number];
 
-// Copies only the listed keys. The unfinished fair-price and road-graph columns
-// (benchmarkPrice, fairPriceLabel, nearestNodeId ...) are in neither list on purpose.
+// Copies only the listed keys. The road-graph column (nearestNodeId) is in neither list on purpose.
 function pick<Row, Key extends keyof Row>(row: Row, keys: readonly Key[]) {
   const result = {} as Pick<Row, Key>;
   for (const key of keys) {

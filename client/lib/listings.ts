@@ -36,7 +36,14 @@ export type ListingFields = {
   longitude: number;
   availableFrom: string; // "2026-12-01"
   createdAt: string;
+  // The fair price check (see the server's pricing folder). benchmarkPrice is what similar
+  // places nearby ask, comparableCount is how many similar places that is based on.
+  fairPriceLabel: FairPriceLabel | null;
+  benchmarkPrice: number | null;
+  comparableCount: number;
 };
+
+export type FairPriceLabel = "below" | "fair" | "above" | "not_enough_data";
 
 // Where the PUBLIC is told a listing is. "exact" is the real spot. "area" is a moved point
 // with a radius, used when the owner did not want to show the exact spot.
