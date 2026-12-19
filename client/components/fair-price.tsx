@@ -32,18 +32,25 @@ type Props = {
   rentPrice: number;
 };
 
-// The small pill on a card, next to the price.
+// The small pill on the corner of a card's photo. It sits on a white background so it stays
+// readable on any picture, and only the icon and text carry the colour.
+const PHOTO_TONE = {
+  below: "text-success",
+  fair: "text-neutral-900",
+  above: "text-warning",
+} as const;
+
 export function FairPriceBadge({ label }: { label: FairPriceLabel | null }) {
   if (!label || label === "not_enough_data") return null;
-  const { short, tone, icon: Icon } = LABELS[label];
+  const { short, icon: Icon } = LABELS[label];
   return (
     <span
       className={cn(
-        "ml-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 align-middle text-xs font-semibold",
-        tone,
+        "absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold shadow-sm",
+        PHOTO_TONE[label],
       )}
     >
-      <Icon className="size-3" aria-hidden="true" />
+      <Icon className="size-3.5" aria-hidden="true" />
       {short}
     </span>
   );

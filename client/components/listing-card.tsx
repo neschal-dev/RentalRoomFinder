@@ -57,6 +57,7 @@ export function ListingCardView({
             <ImageOff className="size-8" aria-hidden="true" />
           </div>
         )}
+        <FairPriceBadge label={listing.fairPriceLabel} />
         {isNew(listing.createdAt) && (
           <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-neutral-900 shadow-sm">
             New
@@ -85,7 +86,6 @@ export function ListingCardView({
         <p className="pt-1">
           <span className="font-bold">{formatPrice(listing.rentPrice)}</span>
           <span className="text-muted-foreground"> month</span>
-          <FairPriceBadge label={listing.fairPriceLabel} />
         </p>
       </div>
     </Link>
