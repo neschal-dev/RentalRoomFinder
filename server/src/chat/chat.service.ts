@@ -106,7 +106,7 @@ export class ChatService {
     await this.mine(user, id);
     this.checkRate(user.id);
     const message = await this.addMessage(id, user.id, body);
-    return this.toMessage(message);
+    return this.toMessage(message, user.id);
   }
 
   // One thread with its messages, oldest first. Opening it marks the other person's messages as read.
@@ -159,7 +159,7 @@ export class ChatService {
         propertyType: listing.propertyType,
         rentPrice: listing.rentPrice,
       },
-      messages: messages.map((m) => this.toMessage(m)),
+      messages: messages.map((m) => this.toMessage(m, user.id)),
     };
   }
 
@@ -228,16 +228,19 @@ export class ChatService {
     return { unread };
   }
 
-  private toMessage(m: {
-    id: string;
-    senderId: string;
-    body: string;
-    createdAt: unknown;
-    readAt: unknown;
-  }) {
+  private toMessage(
+    m: {
+      id: string;
+      senderId: string;
+      body: string;
+      createdAt: unknown;
+      readAt: unknown;
+    },
+    viewerId: string,
+  ) {
     return {
       id: m.id,
-      senderId: m.senderId,
+      fromYou: m.senderId === viewerId,
       body: m.body,
       createdAt: String(m.createdAt),
       read: m.readAt !== null,

@@ -125,6 +125,9 @@ describe('starting a conversation', () => {
       .set(as('tenant-a'))
       .expect(200);
     expect(thread.body.you).toBe('tenant');
+    expect(
+      thread.body.messages.every((m: { fromYou: boolean }) => m.fromYou),
+    ).toBe(true);
     expect(thread.body.messages.map((m: { body: string }) => m.body)).toEqual([
       'Is the room still free?',
       'Can I visit tomorrow?',

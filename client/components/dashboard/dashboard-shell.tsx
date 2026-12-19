@@ -7,11 +7,13 @@ import { UserButton } from "@clerk/nextjs";
 import {
   Building2,
   LayoutDashboard,
+  MessageCircle,
   Menu,
   PlusCircle,
   Search,
   X,
 } from "lucide-react";
+import { useUnread } from "@/components/chat/use-unread";
 import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { DEMO } from "@/lib/demo";
@@ -35,6 +37,12 @@ const NAV = [
       !path.startsWith("/account/listings/new"),
   },
   {
+    href: "/account/messages",
+    label: "Messages",
+    icon: MessageCircle,
+    isActive: (path: string) => path.startsWith("/account/messages"),
+  },
+  {
     href: "/account/listings/new",
     label: "Post a place",
     icon: PlusCircle,
@@ -46,6 +54,7 @@ const NAV = [
 export function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const unread = useUnread();
 
   const sidebar = (
     <div className="flex h-full flex-col gap-6 p-4">
@@ -69,6 +78,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             >
               <Icon className="size-4" aria-hidden="true" />
               {label}
+              {href === "/account/messages" && unread > 0 && (
+                <span className="ml-auto flex min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-bold leading-5 text-white">
+                  {unread}
+                </span>
+              )}
             </Link>
           );
         })}

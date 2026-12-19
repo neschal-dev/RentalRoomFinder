@@ -11,6 +11,7 @@ import {
   Ruler,
   X,
 } from "lucide-react";
+import { MessageOwner } from "@/components/chat/message-owner";
 import { FairPricePanel } from "@/components/fair-price";
 import { Gallery } from "@/components/gallery";
 import { ListingMap } from "@/components/map/listing-map";
@@ -204,9 +205,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 value={PARKING_LABELS[listing.parking]}
               />
             </dl>
-            <p className="border-t border-border pt-4 text-xs text-muted-foreground">
-              Messaging the owner is coming soon.
-            </p>
+            <MessageOwner listingId={listing.id} title={listing.title} />
           </div>
         </aside>
       </div>

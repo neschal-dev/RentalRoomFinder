@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
+import { MessagesLink } from "@/components/chat/messages-link";
 import { Logo } from "@/components/logo";
 import { CategoryTabs } from "@/components/category-tabs";
 import { buttonVariants } from "@/components/ui/button";
@@ -69,6 +70,7 @@ export function SiteHeader() {
               >
                 Dashboard
               </Link>
+              <MessagesLink />
               <div className="ml-1 flex items-center">
                 <UserButton />
               </div>
