@@ -7,7 +7,6 @@ import {
   isNew,
   type ListingCard,
 } from "@/lib/listings";
-import { FairPriceBadge } from "@/components/fair-price";
 import { cn } from "@/lib/utils";
 
 // One place in a grid or a row. The photo does the talking, with no box around the card.
@@ -57,7 +56,6 @@ export function ListingCardView({
             <ImageOff className="size-8" aria-hidden="true" />
           </div>
         )}
-        <FairPriceBadge label={listing.fairPriceLabel} />
         {isNew(listing.createdAt) && (
           <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-neutral-900 shadow-sm">
             New
