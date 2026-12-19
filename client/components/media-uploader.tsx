@@ -246,7 +246,7 @@ export function MediaUploader({
                 setOverIndex(null);
               }}
               className={cn(
-                "relative overflow-hidden rounded-lg bg-muted",
+                "relative overflow-hidden rounded-xl bg-muted",
                 item.status === "done" && "cursor-grab active:cursor-grabbing",
                 dragIndex === index && "opacity-40",
                 overIndex === index &&
@@ -364,8 +364,8 @@ export function MediaUploader({
             addFiles(e.dataTransfer.files);
           }}
           className={cn(
-            "flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center text-sm transition-colors hover:bg-muted",
-            dropping ? "border-primary bg-muted" : "border-border",
+            "flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-6 py-14 text-center text-sm transition-colors hover:bg-muted",
+            dropping ? "border-foreground bg-muted" : "border-border",
           )}
           onClick={() => picker.current?.click()}
           role="button"
@@ -378,7 +378,7 @@ export function MediaUploader({
           }}
         >
           <ImagePlus
-            className="size-6 text-muted-foreground"
+            className="size-8 text-muted-foreground"
             aria-hidden="true"
           />
           <span className="font-medium">

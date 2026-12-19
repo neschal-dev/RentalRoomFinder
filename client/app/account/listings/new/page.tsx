@@ -6,7 +6,7 @@ export default function NewListingPage() {
     <>
       <PageHeader
         title="Post a place"
-        description="Add the details renters will see. You can edit them later."
+        description="Five short steps. You can edit everything later."
       />
       <ListingForm />
     </>

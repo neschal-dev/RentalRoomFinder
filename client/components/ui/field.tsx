@@ -35,22 +35,30 @@ export function Select({
 export function Field({
   label,
   hint,
+  error,
   className,
   children,
 }: {
   label: string;
   hint?: string;
+  error?: string; // shown in red under the control, in plain words
   className?: string;
   children: ReactNode;
 }) {
   return (
     <label className={cn("block space-y-1.5 text-sm font-medium", className)}>
-      <span>{label}</span>
+      <span className="block">{label}</span>
       {children}
-      {hint && (
-        <span className="block text-xs font-normal text-muted-foreground">
-          {hint}
+      {error ? (
+        <span role="alert" className="block text-xs font-medium text-danger">
+          {error}
         </span>
+      ) : (
+        hint && (
+          <span className="block text-xs font-normal text-muted-foreground">
+            {hint}
+          </span>
+        )
       )}
     </label>
   );
