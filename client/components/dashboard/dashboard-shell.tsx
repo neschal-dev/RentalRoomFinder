@@ -55,6 +55,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const unread = useUnread();
+  // An open conversation fills the whole area, like Messenger, with no page padding around it.
+  const fullBleed = /^\/account\/messages\/[^/]+/.test(pathname);
 
   const sidebar = (
     <div className="flex h-full flex-col gap-6 p-4">
@@ -112,7 +114,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen">
+    <div className={cn("flex", fullBleed ? "h-dvh" : "min-h-screen")}>
       {/* Wide screens: the sidebar is always visible. */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-border bg-card md:block">
         {sidebar}
@@ -131,7 +133,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <Logo href="/account" />
         </div>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8">
+        <main
+          className={
+            fullBleed
+              ? "flex min-h-0 flex-1 flex-col"
+              : "mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8"
+          }
+        >
           {children}
         </main>
       </div>

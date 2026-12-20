@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { MessageCircle } from "lucide-react";
+import { Avatar } from "@/components/chat/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { createApi } from "@/lib/api";
-import { INBOX_POLL_MS, otherSide, shortTime, type InboxRow } from "@/lib/chat";
+import { INBOX_POLL_MS, shortTime, type InboxRow } from "@/lib/chat";
 import { DEMO } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,7 @@ const DEMO_INBOX: InboxRow[] = [
   {
     id: "demo-1",
     you: "tenant",
+    other: { name: "Sita Shrestha", imageUrl: null },
     listing: {
       id: "x",
       title: "Room for students, Chaukot Road",
@@ -32,6 +34,7 @@ const DEMO_INBOX: InboxRow[] = [
   {
     id: "demo-2",
     you: "owner",
+    other: { name: "Ram Karki", imageUrl: null },
     listing: {
       id: "y",
       title: "Sunny flat near Pulchowk",
@@ -109,9 +112,11 @@ export default function InboxPage() {
                 href={`/account/messages/${row.id}`}
                 className="flex items-start gap-3 px-4 py-4 hover:bg-muted"
               >
-                <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold">
-                  {otherSide(row.you).charAt(0)}
-                </span>
+                <Avatar
+                  name={row.other.name}
+                  imageUrl={row.other.imageUrl}
+                  className="size-12"
+                />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-3">
                     <span
@@ -120,12 +125,14 @@ export default function InboxPage() {
                         row.unread > 0 ? "font-bold" : "font-semibold",
                       )}
                     >
-                      {otherSide(row.you)} ·{" "}
-                      {row.listing?.title ?? "Removed place"}
+                      {row.other.name}
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {shortTime(row.lastMessageAt)}
                     </span>
+                  </span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {row.listing?.title ?? "Removed place"}
                   </span>
                   <span
                     className={cn(

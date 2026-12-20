@@ -2,12 +2,14 @@ import {
   BadRequestException,
   HttpException,
   HttpStatus,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { and, or } from '@prisma/orm-postgres/orm-client';
 import type { LocalUser } from '../auth/types/local-user.type.js';
 import { db } from '../prisma/db.js';
+import { ProfileService } from './profile.service.js';
 
 const INBOX_LIMIT = 50;
 const THREAD_LIMIT = 300; // newest messages returned for one thread
@@ -15,6 +17,10 @@ const MESSAGES_PER_MINUTE = 20; // spam control: we have no payment or phone che
 
 @Injectable()
 export class ChatService {
+  constructor(
+    @Inject(ProfileService) private readonly profiles: ProfileService,
+  ) {}
+
   private readonly sent = new Map<string, number[]>(); // user id -> times of recent messages
 
   // Throws 429 when this user has sent too many messages in the last minute.
@@ -32,6 +38,22 @@ export class ChatService {
     recent.push(now);
     this.sent.set(userId, recent);
     if (this.sent.size > 5000) this.sent.clear();
+  }
+
+  // The first photo of a listing, shown as the picture of the thread.
+  private async cover(listingId: string): Promise<string | null> {
+    const media = await db.orm.public.ListingMedia.where({
+      listingId,
+      mediaType: 'image',
+    })
+      .orderBy((m) => m.sortOrder.asc())
+      .first();
+    return media?.url ?? null;
+  }
+
+  // The other person in a thread, seen from `viewerId`: their name and profile picture.
+  private other(c: { tenantId: string; ownerId: string }, viewerId: string) {
+    return this.profiles.get(c.ownerId === viewerId ? c.tenantId : c.ownerId);
   }
 
   // The thread, if this user is the tenant or the owner of it. Anyone else gets a 404, the same
@@ -152,12 +174,14 @@ export class ChatService {
     return {
       id,
       you: conversation.ownerId === user.id ? 'owner' : 'tenant',
+      other: await this.other(conversation, user.id),
       listing: listing && {
         id: listing.id,
         title: listing.title,
         area: listing.area,
         propertyType: listing.propertyType,
         rentPrice: listing.rentPrice,
+        coverUrl: await this.cover(listing.id),
       },
       messages: messages.map((m) => this.toMessage(m, user.id)),
     };
@@ -175,7 +199,7 @@ export class ChatService {
 
     return Promise.all(
       conversations.map(async (c) => {
-        const [listing, last, unread] = await Promise.all([
+        const [listing, last, unread, other] = await Promise.all([
           db.orm.public.Listing.where({ id: c.listingId }).first(),
           db.orm.public.Message.where({ conversationId: c.id })
             .orderBy((m) => m.createdAt.desc())
@@ -187,10 +211,12 @@ export class ChatService {
               m.readAt.isNull(),
             ),
           ).aggregate((a) => ({ n: a.count() })),
+          this.other(c, user.id),
         ]);
         return {
           id: c.id,
           you: c.ownerId === user.id ? 'owner' : 'tenant',
+          other,
           listing: listing && {
             id: listing.id,
             title: listing.title,

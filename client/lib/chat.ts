@@ -15,10 +15,14 @@ type ChatListing = {
   propertyType: string;
 };
 
+// The other person in a conversation, as set in their account.
+export type Person = { name: string; imageUrl: string | null };
+
 // One row of the inbox.
 export type InboxRow = {
   id: string;
   you: "owner" | "tenant"; // which side the signed-in person is on
+  other: Person;
   listing: ChatListing | null;
   lastMessage: { body: string; fromYou: boolean; createdAt: string } | null;
   lastMessageAt: string;
@@ -29,7 +33,9 @@ export type InboxRow = {
 export type Thread = {
   id: string;
   you: "owner" | "tenant";
-  listing: (ChatListing & { rentPrice: number }) | null;
+  other: Person;
+  listing:
+    (ChatListing & { rentPrice: number; coverUrl: string | null }) | null;
   messages: ChatMessage[];
 };
 
@@ -52,11 +58,6 @@ export function shortTime(iso: string): string {
   const yesterday = new Date(now.getTime() - 24 * 3600 * 1000);
   if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-}
-
-// Who the other person is. The site does not keep names, so a thread is named after the room.
-export function otherSide(you: "owner" | "tenant"): string {
-  return you === "owner" ? "Interested tenant" : "Owner";
 }
 
 // Adds new messages to the list and drops any that are already there (a sent message can come

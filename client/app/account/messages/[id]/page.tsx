@@ -5,12 +5,12 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { ChevronLeft, SendHorizontal } from "lucide-react";
+import { Avatar } from "@/components/chat/avatar";
 import { createApi } from "@/lib/api";
 import {
   MAX_MESSAGE_LENGTH,
   THREAD_POLL_MS,
   mergeMessages,
-  otherSide,
   shortTime,
   type ChatMessage,
   type Thread,
@@ -23,12 +23,14 @@ const NOW = Date.now();
 const DEMO_THREAD: Thread = {
   id: "demo-1",
   you: "tenant",
+  other: { name: "Sita Shrestha", imageUrl: null },
   listing: {
     id: "x",
     title: "Room for students, Chaukot Road",
     area: "Chaukot Road",
     propertyType: "room",
     rentPrice: 5000,
+    coverUrl: null,
   },
   messages: [
     {
@@ -155,8 +157,8 @@ export default function ThreadPage() {
   if (!thread) return <p className="text-muted-foreground">Loading…</p>;
 
   return (
-    <div className="flex h-[calc(100dvh-8rem)] min-h-[28rem] flex-col overflow-hidden rounded-2xl border border-border bg-card md:h-[calc(100dvh-6rem)]">
-      <header className="flex items-center gap-3 border-b border-border px-4 py-3">
+    <div className="flex min-h-0 flex-1 flex-col bg-background">
+      <header className="flex items-center gap-3 border-b border-border px-3 py-3 sm:px-5">
         <Link
           href="/account/messages"
           aria-label="Back to messages"
@@ -164,24 +166,57 @@ export default function ThreadPage() {
         >
           <ChevronLeft className="size-5" />
         </Link>
+        <Avatar
+          name={thread.other.name}
+          imageUrl={thread.other.imageUrl}
+          className="size-11"
+        />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold">{otherSide(thread.you)}</p>
+          <p className="truncate text-sm font-bold">{thread.other.name}</p>
           {thread.listing && (
-            <Link
-              href={`/listings/${thread.listing.id}`}
-              className="block truncate text-xs text-muted-foreground underline-offset-2 hover:underline"
-            >
-              {thread.listing.title} · {formatPrice(thread.listing.rentPrice)} a
-              month
-            </Link>
+            <p className="truncate text-xs text-muted-foreground">
+              About: {thread.listing.title}
+            </p>
           )}
         </div>
       </header>
 
       <div
-        className="flex-1 space-y-2 overflow-y-auto px-4 py-4"
+        className="flex-1 space-y-2 overflow-y-auto px-3 py-4 sm:px-5"
         aria-live="polite"
       >
+        {thread.listing && (
+          <Link
+            href={`/listings/${thread.listing.id}`}
+            className="mx-auto mb-4 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-border bg-card p-2.5 hover:bg-muted"
+          >
+            <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted">
+              {thread.listing.coverUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={thread.listing.coverUrl}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              )}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-bold">
+                {thread.listing.title}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {thread.listing.area}
+              </span>
+              <span className="block text-sm font-semibold">
+                {formatPrice(thread.listing.rentPrice)}
+                <span className="font-normal text-muted-foreground">
+                  {" "}
+                  a month
+                </span>
+              </span>
+            </span>
+          </Link>
+        )}
         {messages.map((m) => (
           <div
             key={m.id}
@@ -213,7 +248,7 @@ export default function ThreadPage() {
         <div ref={bottom} />
       </div>
 
-      <div className="border-t border-border p-3">
+      <div className="border-t border-border p-3 sm:px-5">
         {error && (
           <p role="alert" className="mb-2 text-sm text-danger">
             {error}

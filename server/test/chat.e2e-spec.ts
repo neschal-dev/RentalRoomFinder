@@ -13,6 +13,7 @@ import { AppModule } from '../src/app.module.js';
 import { ClerkAuthGuard } from '../src/auth/guard/guard.guard.js';
 import { env } from '../src/env.js';
 import { db } from '../src/prisma/db.js';
+import { ProfileService } from '../src/chat/profile.service.js';
 import { UsersService } from '../src/users/users.service.js';
 
 // These tests ERASE every table. Never point them at your real development database.
@@ -78,6 +79,14 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideGuard(ClerkAuthGuard)
     .useClass(FakeAuthGuard)
+    // No call to Clerk in tests: every person is "Test Person".
+    .overrideProvider(ProfileService)
+    .useValue({
+      get: async () => ({
+        name: 'Test Person',
+        imageUrl: 'https://img.test/a.png',
+      }),
+    })
     .compile();
   app = moduleRef.createNestApplication();
   await app.init();
@@ -133,6 +142,11 @@ describe('starting a conversation', () => {
       'Can I visit tomorrow?',
     ]);
     expect(thread.body.listing.title).toBe('Room near the bus park');
+    expect(thread.body.other).toEqual({
+      name: 'Test Person',
+      imageUrl: 'https://img.test/a.png',
+    });
+    expect(thread.body.listing).toHaveProperty('coverUrl');
   });
 
   it('refuses your own listing, a missing or ended listing, and empty or huge text', async () => {
