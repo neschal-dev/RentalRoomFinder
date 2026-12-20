@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 
 // A round profile picture. Without a picture (or if it fails to load) the first letter is shown.
