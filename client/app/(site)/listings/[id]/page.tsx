@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { MessageOwner } from "@/components/chat/message-owner";
+import { ReportButton } from "@/components/report-button";
 import { OwnerCard } from "@/components/owner-card";
 import { FairPricePanel } from "@/components/fair-price";
 import { Gallery } from "@/components/gallery";
@@ -213,6 +214,9 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 title={listing.title}
                 ownerName={listing.owner.name}
               />
+              <div className="flex justify-center pt-1">
+                <ReportButton listingId={listing.id} />
+              </div>
             </div>
           </div>
         </aside>

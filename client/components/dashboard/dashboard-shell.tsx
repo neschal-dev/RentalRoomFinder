@@ -5,7 +5,12 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { UserButton } from "@clerk/nextjs";
 import {
+  Activity,
+  ArrowLeft,
   Building2,
+  Flag,
+  ShieldCheck,
+  Users,
   LayoutDashboard,
   MessageCircle,
   Menu,
@@ -14,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { useUnread } from "@/components/chat/use-unread";
+import { useMe } from "@/components/use-me";
 import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { DEMO } from "@/lib/demo";
@@ -50,20 +56,78 @@ const NAV = [
   },
 ];
 
+// The sidebar of the admin area (only reachable by admins).
+const ADMIN_NAV = [
+  {
+    href: "/admin",
+    label: "Overview",
+    icon: LayoutDashboard,
+    isActive: (path: string) => path === "/admin",
+  },
+  {
+    href: "/admin/reports",
+    label: "Reports",
+    icon: Flag,
+    isActive: (path: string) => path.startsWith("/admin/reports"),
+  },
+  {
+    href: "/admin/listings",
+    label: "Listings",
+    icon: Building2,
+    isActive: (path: string) => path.startsWith("/admin/listings"),
+  },
+  {
+    href: "/admin/users",
+    label: "Users",
+    icon: Users,
+    isActive: (path: string) => path.startsWith("/admin/users"),
+  },
+  {
+    href: "/admin/activity",
+    label: "Activity log",
+    icon: Activity,
+    isActive: (path: string) => path.startsWith("/admin/activity"),
+  },
+];
+
 // The dashboard frame: a sidebar on the left (a slide-in menu on phones) and the page on the right.
 export function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const unread = useUnread();
+  const me = useMe();
+  const inAdmin = pathname.startsWith("/admin");
+  // Admins get one extra line. Everyone else never sees it.
+  const nav = inAdmin
+    ? ADMIN_NAV
+    : me?.role === "admin"
+      ? [
+          ...NAV,
+          {
+            href: "/admin",
+            label: "Admin",
+            icon: ShieldCheck,
+            isActive: () => false,
+          },
+        ]
+      : NAV;
   // An open conversation fills the whole area, like Messenger, with no page padding around it.
   const fullBleed = /^\/account\/messages\/[^/]+/.test(pathname);
 
   const sidebar = (
     <div className="flex h-full flex-col gap-6 p-4">
-      <Logo href="/account" className="px-2 pt-1" />
+      <Logo href={inAdmin ? "/admin" : "/account"} className="px-2 pt-1" />
+      {inAdmin && (
+        <Link
+          href="/account"
+          className="-mt-3 flex items-center gap-2 px-3 text-xs text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" /> Back to your dashboard
+        </Link>
+      )}
 
       <nav className="flex flex-col gap-1" aria-label="Dashboard">
-        {NAV.map(({ href, label, icon: Icon, isActive }) => {
+        {nav.map(({ href, label, icon: Icon, isActive }) => {
           const active = isActive(pathname);
           return (
             <Link

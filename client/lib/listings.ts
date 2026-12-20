@@ -84,6 +84,8 @@ export type MyListing = ListingBody & {
   latitude: number;
   longitude: number;
   showExactLocation: boolean;
+  // Why an admin (or the report rule) hid or removed it. Shown to the owner.
+  hiddenReason: string | null;
 };
 
 // GET /listings

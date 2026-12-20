@@ -371,6 +371,7 @@ function buildSamples(): MyListing[] {
     return {
       id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
       ownerId: row.mine ? DEMO_USER_ID : `owner-${index}`,
+      hiddenReason: null,
       title: row.title,
       description: row.description,
       propertyType: row.propertyType,

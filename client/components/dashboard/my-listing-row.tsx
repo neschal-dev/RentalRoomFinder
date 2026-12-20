@@ -61,6 +61,13 @@ export function MyListingRow({
             {STATUS_LABELS[listing.status]}
           </Badge>
         </div>
+        {(listing.status === "hidden" || listing.status === "removed") &&
+          listing.hiddenReason && (
+            <p className="mt-2 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
+              {listing.status === "hidden" ? "Hidden" : "Removed"}:{" "}
+              {listing.hiddenReason}
+            </p>
+          )}
         <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
           <MapPin className="size-4 shrink-0" aria-hidden="true" />
           <span className="truncate">
