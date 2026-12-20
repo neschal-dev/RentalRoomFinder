@@ -13,7 +13,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { MapPickDialog } from "@/components/search/map-pick-dialog";
 import { MoneyInput } from "@/components/ui/controls";
-import { Popover } from "@/components/ui/dropdown-panel";
+import { Button } from "@/components/ui/button";
+import { DropdownPanel } from "@/components/ui/dropdown-panel";
 import { KIND_HINT, POPULAR, suggest, type Place } from "@/lib/places";
 import { useLivePlaces } from "@/lib/use-live-places";
 import { mergePlaces } from "@/lib/use-live-places";
@@ -275,7 +276,7 @@ export function PlaceSearch({ variant }: { variant: "hero" | "bar" }) {
           <span className="hidden h-7 w-px bg-border sm:block" />
           {/* On a phone the small bar has no room for the budget; it is in Filters instead. */}
           <div className={cn(!hero && "hidden sm:block")}>
-            <Popover
+            <DropdownPanel
               align="right"
               trigger={({ open: isOpen, toggle }) => (
                 <button
@@ -306,51 +307,49 @@ export function PlaceSearch({ variant }: { variant: "hero" | "bar" }) {
                   />
                   <div className="flex flex-wrap gap-2">
                     {RENT_SHORTCUTS.map((amount) => (
-                      <button
+                      <Button
                         key={amount}
                         type="button"
+                        variant="outline"
+                        className="h-9 rounded-full px-3 tabular"
                         onClick={() => {
                           setMaxPrice(amount);
                           close();
                         }}
-                        className="h-9 cursor-pointer rounded-full border border-border px-3 text-sm font-medium tabular hover:border-foreground/40"
                       >
                         {Number(amount).toLocaleString("en-IN")}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                   <div className="flex justify-between text-sm font-semibold">
-                    <button
+                    <Button
                       type="button"
+                      variant="link"
+                      className="h-auto p-0"
                       onClick={() => setMaxPrice("")}
-                      className="cursor-pointer underline underline-offset-4"
                     >
                       Clear
-                    </button>
-                    <button
-                      type="button"
-                      onClick={close}
-                      className="cursor-pointer"
-                    >
+                    </Button>
+                    <Button type="button" size="sm" onClick={close}>
                       Done
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
-            </Popover>
+            </DropdownPanel>
           </div>
-          <button
+          <Button
             type="button"
             onClick={submit}
             aria-label="Search"
             className={cn(
-              "flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/85",
-              hero ? "h-12 px-5 sm:size-[3.25rem] sm:px-0" : "size-9",
+              "shrink-0 gap-2 rounded-full",
+              hero ? "h-12 px-5 sm:size-[3.25rem] sm:px-0" : "size-9 p-0",
             )}
           >
             <Search className="size-4 sm:size-5" />
             {hero && <span className="font-semibold sm:hidden">Search</span>}
-          </button>
+          </Button>
         </div>
       </div>
 

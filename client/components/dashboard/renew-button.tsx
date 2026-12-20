@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 // "Renew for 30 days": puts an ended listing back online. It is free.
@@ -21,8 +22,10 @@ export function RenewButton({
     setError(null);
     try {
       await onRenew();
+      toast.success("Listing renewed");
     } catch {
       setError("Could not renew the listing. Try again.");
+      toast.error("Could not renew the listing. Try again.");
     } finally {
       setBusy(false);
     }

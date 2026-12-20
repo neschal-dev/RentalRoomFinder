@@ -4,6 +4,8 @@ import { SlidersHorizontal } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PlaceSearch } from "@/components/search/place-search";
 import { useSearchSheet } from "@/components/search/search-provider";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/controls";
 import { extraFilterCount, stateFromParams, toQuery } from "@/lib/search-state";
 
@@ -22,19 +24,20 @@ export function SearchStrip() {
         <div className="min-w-0 flex-1">
           <PlaceSearch variant="bar" />
         </div>
-        <button
+        <Button
           type="button"
+          variant="outline"
           onClick={() => open()}
-          className="flex h-12 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold transition-colors hover:border-foreground"
+          className="h-12 shrink-0 gap-2 rounded-full px-4 font-semibold"
         >
-          <SlidersHorizontal className="size-4" />
+          <SlidersHorizontal />
           <span className="hidden sm:inline">Filters</span>
           {count > 0 && (
-            <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+            <Badge tone="solid" className="size-5 justify-center p-0">
               {count}
-            </span>
+            </Badge>
           )}
-        </button>
+        </Button>
       </div>
 
       {state.destination && (

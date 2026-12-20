@@ -2,6 +2,15 @@
 
 import { Minus, Plus } from "lucide-react";
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
+import { Switch as BaseSwitch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 
 // Form controls drawn by us, to replace the browser's plain dropdowns and number boxes.
@@ -10,6 +19,7 @@ import { cn } from "@/lib/utils";
 type Option = { value: string; label: string; icon?: ReactNode };
 
 // A row of pills where exactly one can be chosen. The chosen one turns black.
+// Built on shadcn's ToggleGroup, which also gives arrow-key movement between the pills.
 //   <ChoiceChips label="Parking" value={p} onChange={setP} options={[{ value: "", label: "Any" }]} />
 export function ChoiceChips({
   label,
@@ -25,33 +35,28 @@ export function ChoiceChips({
   className?: string;
 }) {
   return (
-    <div
-      role="radiogroup"
+    <ToggleGroup
       aria-label={label}
-      className={cn("flex flex-wrap gap-2", className)}
+      // The group treats an empty string as "nothing", so every value gets a prefix inside it.
+      value={[`v:${value}`]}
+      // Clicking the chosen pill again would clear the group; a choice always stays selected.
+      onValueChange={(next) =>
+        next.length > 0 && onChange(String(next[0]).slice(2))
+      }
+      variant="outline"
+      className={cn("flex-wrap", className)}
     >
-      {options.map((o) => {
-        const chosen = o.value === value;
-        return (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={chosen}
-            onClick={() => onChange(o.value)}
-            className={cn(
-              "inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors [&_svg]:size-4",
-              chosen
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card hover:border-foreground/40",
-            )}
-          >
-            {o.icon}
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
+      {options.map((o) => (
+        <ToggleGroupItem
+          key={o.value}
+          value={`v:${o.value}`}
+          className="h-10 gap-2 rounded-full px-4 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground [&_svg]:size-4"
+        >
+          {o.icon}
+          {o.label}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   );
 }
 
@@ -69,38 +74,40 @@ export function Stepper({
   min?: number;
   max?: number;
 }) {
-  const button =
-    "flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-card transition-colors hover:border-foreground/40 disabled:cursor-not-allowed disabled:opacity-35";
   return (
     <div
       role="group"
       aria-label={label}
       className="flex items-center justify-between gap-4"
     >
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon-lg"
+        className="size-10 rounded-full"
         aria-label={`Fewer ${label}`}
-        className={button}
         disabled={value <= min}
         onClick={() => onChange(value - 1)}
       >
-        <Minus className="size-4" />
-      </button>
+        <Minus />
+      </Button>
       <span
         className="min-w-12 text-center font-semibold tabular"
         aria-live="polite"
       >
         {value === 0 ? "Any" : `${value}+`}
       </span>
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon-lg"
+        className="size-10 rounded-full"
         aria-label={`More ${label}`}
-        className={button}
         disabled={value >= max}
         onClick={() => onChange(value + 1)}
       >
-        <Plus className="size-4" />
-      </button>
+        <Plus />
+      </Button>
     </div>
   );
 }
@@ -120,10 +127,11 @@ export function MoneyInput({
   autoFocus?: boolean;
 }) {
   return (
-    <label className="flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-3 focus-within:border-foreground">
-      <span className="text-sm font-medium text-muted-foreground">Rs</span>
-      <input
-        data-bare
+    <InputGroup className="h-11 rounded-xl">
+      <InputGroupAddon>
+        <InputGroupText className="font-medium">Rs</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput
         aria-label={label}
         // Not type="number": that gives tiny arrows, accepts "e" and scrolls on the mouse wheel.
         type="text"
@@ -135,13 +143,13 @@ export function MoneyInput({
         onChange={(e) =>
           onChange(e.target.value.replace(/\D/g, "").slice(0, 8))
         }
-        className="min-w-0 flex-1 bg-transparent text-sm font-semibold tabular outline-none focus-visible:outline-none placeholder:font-normal placeholder:text-muted-foreground/70"
+        className="text-sm font-semibold tabular"
       />
-    </label>
+    </InputGroup>
   );
 }
 
-// An on/off switch, for things like "Pets allowed".
+// An on/off switch, for things like "Pets allowed". shadcn's Switch with its label.
 export function Switch({
   label,
   checked,
@@ -152,27 +160,9 @@ export function Switch({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className="flex w-full cursor-pointer items-center justify-between gap-4 text-left text-sm font-medium"
-    >
+    <label className="flex w-full cursor-pointer items-center justify-between gap-4 text-sm font-medium">
       {label}
-      <span
-        className={cn(
-          "relative h-7 w-12 shrink-0 rounded-full transition-colors",
-          checked ? "bg-primary" : "bg-border",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 size-6 rounded-full bg-card shadow transition-transform",
-            checked ? "translate-x-5.5" : "translate-x-0.5",
-          )}
-        />
-      </span>
-    </button>
+      <BaseSwitch checked={checked} onCheckedChange={onChange} />
+    </label>
   );
 }

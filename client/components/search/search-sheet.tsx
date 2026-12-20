@@ -2,8 +2,9 @@
 
 import { Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   ChoiceChips,
   MoneyInput,
@@ -35,26 +36,16 @@ export function SearchSheet({
   open: boolean;
   onClose: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  // Open and close the native <dialog> when `open` changes.
-  useEffect(() => {
-    const el = dialog.current;
-    if (!el) return;
-    if (open && !el.open) el.showModal();
-    if (!open && el.open) el.close();
-  }, [open]);
-
   return (
-    <dialog
-      ref={dialog}
-      onClose={onClose}
-      onClick={(e) => e.target === dialog.current && onClose()}
-      className="m-0 h-dvh max-h-none w-full max-w-none border-0 bg-card p-0 text-foreground backdrop:bg-black/50 sm:m-auto sm:h-auto sm:max-h-[min(46rem,calc(100dvh-2rem))] sm:max-w-2xl sm:rounded-3xl sm:border sm:border-border sm:shadow-2xl"
-    >
-      {/* The body is built only while open, so it always starts from the current address. */}
-      {open && <SheetBody onClose={onClose} />}
-    </dialog>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent
+        showCloseButton={false}
+        className="top-0 left-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 gap-0 rounded-none p-0 sm:top-1/2 sm:left-1/2 sm:h-auto sm:max-h-[min(46rem,calc(100dvh-2rem))] sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl"
+      >
+        {/* The body is built only while open, so it always starts from the current address. */}
+        {open && <SheetBody onClose={onClose} />}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -97,15 +88,17 @@ function SheetBody({ onClose }: { onClose: () => void }) {
       className="flex h-dvh flex-col sm:h-auto sm:max-h-[min(46rem,calc(100dvh-2rem))]"
     >
       <div className="flex items-center justify-between border-b border-border px-6 py-4">
-        <h2 className="text-lg font-bold">Filters</h2>
-        <button
+        <DialogTitle className="text-lg font-bold">Filters</DialogTitle>
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           aria-label="Close"
+          className="rounded-full"
           onClick={onClose}
-          className="flex size-9 cursor-pointer items-center justify-center rounded-full hover:bg-muted"
         >
-          <X className="size-5" />
-        </button>
+          <X />
+        </Button>
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -138,14 +131,15 @@ function SheetBody({ onClose }: { onClose: () => void }) {
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {RENT_SHORTCUTS.map((amount) => (
-              <button
+              <Button
                 key={amount}
                 type="button"
+                variant="outline"
+                className="h-9 rounded-full px-3 tabular"
                 onClick={() => set("maxPrice", amount)}
-                className="h-9 cursor-pointer rounded-full border border-border px-3 text-sm font-medium tabular hover:border-foreground/40"
               >
                 Up to {Number(amount).toLocaleString("en-IN")}
-              </button>
+              </Button>
             ))}
           </div>
         </Block>
@@ -214,13 +208,14 @@ function SheetBody({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="flex items-center justify-between border-t border-border px-6 py-4">
-        <button
+        <Button
           type="button"
+          variant="link"
+          className="h-auto p-0 font-semibold"
           onClick={() => setS(EMPTY_SEARCH)}
-          className="cursor-pointer text-sm font-semibold underline underline-offset-4"
         >
           Clear all
-        </button>
+        </Button>
         <Button type="submit" size="lg">
           <Search />
           Show places

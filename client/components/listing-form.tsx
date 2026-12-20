@@ -23,6 +23,7 @@ import {
 import { LocationPicker } from "@/components/map/location-picker";
 import { MediaUploader } from "@/components/media-uploader";
 import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
 import {
   ChoiceChips,
   MoneyInput,
@@ -358,9 +359,10 @@ export function ListingForm({ existing }: { existing?: MyListing }) {
         {restored && (
           <p className="mb-6 flex flex-wrap items-center gap-x-3 rounded-xl bg-muted px-4 py-3 text-sm">
             We brought back the draft you were working on.
-            <button
+            <Button
               type="button"
-              className="cursor-pointer font-semibold underline underline-offset-4"
+              variant="link"
+              className="h-auto p-0 font-semibold"
               onClick={() => {
                 setD(startingDraft());
                 setRestored(false);
@@ -372,7 +374,7 @@ export function ListingForm({ existing }: { existing?: MyListing }) {
               }}
             >
               Start over
-            </button>
+            </Button>
           </p>
         )}
 
@@ -642,11 +644,11 @@ export function ListingForm({ existing }: { existing?: MyListing }) {
                     {allFacilities.map((f) => {
                       const on = d.facilityIds.includes(f.id);
                       return (
-                        <button
+                        <Toggle
                           key={f.id}
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() =>
+                          variant="outline"
+                          pressed={on}
+                          onPressedChange={() =>
                             set(
                               "facilityIds",
                               on
@@ -654,16 +656,11 @@ export function ListingForm({ existing }: { existing?: MyListing }) {
                                 : [...d.facilityIds, f.id],
                             )
                           }
-                          className={cn(
-                            "inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
-                            on
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-border hover:border-foreground/40",
-                          )}
+                          className="h-10 gap-2 rounded-full px-4 data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground"
                         >
-                          {on && <Check className="size-4" />}
+                          {on && <Check />}
                           {f.name}
-                        </button>
+                        </Toggle>
                       );
                     })}
                   </div>
@@ -822,13 +819,15 @@ function MoneyLike({
 
 function QuickDate({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="sm"
       onClick={onClick}
-      className="h-8 cursor-pointer rounded-full border border-border px-3 text-xs font-medium hover:border-foreground/40"
+      className="h-8 rounded-full px-3 text-xs"
     >
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -846,14 +845,10 @@ function ReviewCard({
     <section className="rounded-2xl border border-border p-5">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="font-bold">{title}</h3>
-        <button
-          type="button"
-          onClick={onEdit}
-          className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
-        >
-          <Pencil className="size-3.5" />
+        <Button type="button" variant="ghost" size="sm" onClick={onEdit}>
+          <Pencil />
           Edit
-        </button>
+        </Button>
       </div>
       <div className="text-sm leading-relaxed">{children}</div>
     </section>

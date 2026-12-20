@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Show, SignInButton, useAuth } from "@clerk/nextjs";
 import { Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Modal as Dialog } from "@/components/ui/modal";
 import { createApi } from "@/lib/api";
 import { REPORT_REASON_LABELS } from "@/lib/admin";
@@ -46,13 +47,15 @@ export function ReportButton({ listingId }: { listingId: string }) {
   }
 
   const trigger = (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="sm"
       onClick={() => setOpen(true)}
-      className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+      className="h-auto gap-1.5 px-1 py-1 text-xs text-muted-foreground"
     >
-      <Flag className="size-3.5" aria-hidden="true" /> Report this listing
-    </button>
+      <Flag aria-hidden="true" /> Report this listing
+    </Button>
   );
 
   return (
@@ -64,13 +67,14 @@ export function ReportButton({ listingId }: { listingId: string }) {
           <Show when="signed-in">{trigger}</Show>
           <Show when="signed-out">
             <SignInButton mode="redirect">
-              <button
+              <Button
                 type="button"
-                className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                variant="ghost"
+                size="sm"
+                className="h-auto gap-1.5 px-1 py-1 text-xs text-muted-foreground"
               >
-                <Flag className="size-3.5" aria-hidden="true" /> Report this
-                listing
-              </button>
+                <Flag aria-hidden="true" /> Report this listing
+              </Button>
             </SignInButton>
           </Show>
         </>
@@ -92,25 +96,27 @@ export function ReportButton({ listingId }: { listingId: string }) {
             <p className="text-sm text-muted-foreground">
               What is wrong with it?
             </p>
-            <div role="radiogroup" aria-label="Reason" className="space-y-2">
+            <RadioGroup
+              aria-label="Reason"
+              value={reason}
+              onValueChange={(v) => setReason(String(v))}
+              className="gap-2"
+            >
               {Object.entries(REPORT_REASON_LABELS).map(([value, label]) => (
-                <button
+                <label
                   key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={reason === value}
-                  onClick={() => setReason(value)}
                   className={cn(
-                    "flex w-full cursor-pointer items-center rounded-xl border px-4 py-3 text-left text-sm font-medium",
+                    "flex w-full cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium",
                     reason === value
                       ? "border-foreground bg-muted"
                       : "border-border hover:bg-muted",
                   )}
                 >
+                  <RadioGroupItem value={value} />
                   {label}
-                </button>
+                </label>
               ))}
-            </div>
+            </RadioGroup>
             {message && (
               <p role="alert" className="text-sm text-danger">
                 {message}

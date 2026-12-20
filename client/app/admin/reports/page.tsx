@@ -138,6 +138,7 @@ export default function ReportsPage() {
             `/admin/listings/${pending?.id}/${pending?.kind}`,
             { reason },
             reload,
+            true,
           )
         }
       />

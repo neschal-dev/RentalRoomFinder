@@ -9,6 +9,15 @@ import { Avatar } from "@/components/chat/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/controls";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { AdminPagination } from "@/components/admin/admin-pagination";
 import { PageHeader } from "@/components/ui/page-header";
 import type { AdminUser, Paged } from "@/lib/admin";
 
@@ -90,79 +99,91 @@ function UsersBody() {
       {data?.items.length === 0 && (
         <p className="py-10 text-center text-muted-foreground">No one here.</p>
       )}
-      <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-        {data?.items.map((u) => (
-          <li
-            key={u.id}
-            className="flex flex-wrap items-center gap-3 px-4 py-3"
-          >
-            <Avatar name={u.name} imageUrl={u.imageUrl} className="size-11" />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate text-sm font-semibold">{u.name}</p>
-                {u.role === "admin" && <Badge tone="solid">Admin</Badge>}
-                {u.banned && <Badge tone="danger">Suspended</Badge>}
-              </div>
-              <p className="truncate text-xs text-muted-foreground">
-                {u.listings} {u.listings === 1 ? "listing" : "listings"} ·
-                joined{" "}
-                {new Date(u.joinedAt).toLocaleDateString("en-GB", {
-                  month: "short",
-                  year: "numeric",
-                })}
-                {u.banReason && ` · ${u.banReason}`}
-              </p>
-            </div>
-            {u.role !== "admin" &&
-              (u.banned ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={async () => {
-                    await runAdmin(
-                      api,
-                      `/admin/users/${u.id}/unban`,
-                      {},
-                      reload,
-                    );
-                  }}
-                >
-                  <RotateCcw /> Lift suspension
-                </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  onClick={() => setTarget(u)}
-                >
-                  <Ban /> Suspend
-                </Button>
-              ))}
-          </li>
-        ))}
-      </ul>
-      {data && data.totalPages > 1 && (
-        <div className="mt-4 flex items-center justify-center gap-3 text-sm">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous
-          </Button>
-          <span className="text-muted-foreground">
-            Page {data.page} of {data.totalPages}
-          </span>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={page >= data.totalPages}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </Button>
-        </div>
+      <div className="rounded-2xl border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Person</TableHead>
+              <TableHead>Listings</TableHead>
+              <TableHead>Joined</TableHead>
+              <TableHead className="text-right">Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data?.items.map((u) => (
+              <TableRow key={u.id}>
+                <TableCell className="whitespace-normal">
+                  <div className="flex items-center gap-3">
+                    <Avatar
+                      name={u.name}
+                      imageUrl={u.imageUrl}
+                      className="size-10"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate text-sm font-semibold">
+                          {u.name}
+                        </p>
+                        {u.role === "admin" && (
+                          <Badge tone="solid">Admin</Badge>
+                        )}
+                        {u.banned && <Badge tone="danger">Suspended</Badge>}
+                      </div>
+                      {u.banReason && (
+                        <p className="max-w-64 text-xs text-muted-foreground">
+                          {u.banReason}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className="tabular">{u.listings}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {new Date(u.joinedAt).toLocaleDateString("en-GB", {
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </TableCell>
+                <TableCell>
+                  <div className="flex justify-end">
+                    {u.role !== "admin" &&
+                      (u.banned ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={async () => {
+                            await runAdmin(
+                              api,
+                              `/admin/users/${u.id}/unban`,
+                              {},
+                              reload,
+                            );
+                          }}
+                        >
+                          <RotateCcw /> Lift suspension
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => setTarget(u)}
+                        >
+                          <Ban /> Suspend
+                        </Button>
+                      ))}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      {data && (
+        <AdminPagination
+          page={data.page}
+          totalPages={data.totalPages}
+          onChange={setPage}
+        />
       )}
 
       <ReasonDialog
@@ -172,7 +193,13 @@ function UsersBody() {
         confirmLabel="Suspend"
         onClose={() => setTarget(null)}
         onConfirm={(reason) =>
-          runAdmin(api, `/admin/users/${target?.id}/ban`, { reason }, reload)
+          runAdmin(
+            api,
+            `/admin/users/${target?.id}/ban`,
+            { reason },
+            reload,
+            true,
+          )
         }
       />
     </>

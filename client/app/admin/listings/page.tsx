@@ -8,6 +8,15 @@ import { runAdmin, useAdminGet } from "@/components/admin/use-admin";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/controls";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { AdminPagination } from "@/components/admin/admin-pagination";
 import { PageHeader } from "@/components/ui/page-header";
 import type { AdminListing, Paged } from "@/lib/admin";
 import { formatPrice, STATUS_LABELS } from "@/lib/listings";
@@ -87,96 +96,96 @@ function ListingsBody() {
       </div>
       {error && <p className="text-danger">{error}</p>}
       {!data && !error && <p className="text-muted-foreground">Loading…</p>}
-      <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-        {data?.items.map((l) => (
-          <li
-            key={l.id}
-            className="flex flex-wrap items-center gap-3 px-4 py-3"
-          >
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate text-sm font-semibold">{l.title}</p>
-                <Badge
-                  tone={
-                    l.status === "active"
-                      ? "success"
-                      : l.status === "expired"
-                        ? "neutral"
-                        : "danger"
-                  }
-                >
-                  {STATUS_LABELS[l.status]}
-                </Badge>
-                {l.reports > 0 && (
-                  <Badge tone="warning">{l.reports} reports</Badge>
-                )}
-              </div>
-              <p className="truncate text-xs text-muted-foreground">
-                {l.owner} · {l.area}, {l.city} · {formatPrice(l.rentPrice)}
-                {l.hiddenReason && ` · ${l.hiddenReason}`}
-              </p>
-            </div>
-            <div className="flex gap-1.5">
-              {l.status === "active" && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setPending({ id: l.id, kind: "hide" })}
-                >
-                  <EyeOff /> Hide
-                </Button>
-              )}
-              {(l.status === "hidden" || l.status === "removed") && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={async () => {
-                    await runAdmin(
-                      api,
-                      `/admin/listings/${l.id}/restore`,
-                      {},
-                      reload,
-                    );
-                  }}
-                >
-                  <RotateCcw /> Restore
-                </Button>
-              )}
-              {l.status !== "removed" && (
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  onClick={() => setPending({ id: l.id, kind: "remove" })}
-                >
-                  <Trash2 /> Remove
-                </Button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-      {data && data.totalPages > 1 && (
-        <div className="mt-4 flex items-center justify-center gap-3 text-sm">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous
-          </Button>
-          <span className="text-muted-foreground">
-            Page {data.page} of {data.totalPages}
-          </span>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={page >= data.totalPages}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </Button>
-        </div>
+      <div className="rounded-2xl border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Listing</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data?.items.map((l) => (
+              <TableRow key={l.id}>
+                <TableCell className="max-w-72 whitespace-normal">
+                  <p className="truncate text-sm font-semibold">{l.title}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {l.owner} · {l.area}, {l.city} · {formatPrice(l.rentPrice)}
+                  </p>
+                </TableCell>
+                <TableCell className="whitespace-normal">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge
+                      tone={
+                        l.status === "active"
+                          ? "success"
+                          : l.status === "expired"
+                            ? "neutral"
+                            : "danger"
+                      }
+                    >
+                      {STATUS_LABELS[l.status]}
+                    </Badge>
+                    {l.reports > 0 && (
+                      <Badge tone="warning">{l.reports} reports</Badge>
+                    )}
+                  </div>
+                  {l.hiddenReason && (
+                    <p className="mt-1 max-w-56 text-xs text-muted-foreground">
+                      {l.hiddenReason}
+                    </p>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-1.5">
+                    {l.status === "active" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setPending({ id: l.id, kind: "hide" })}
+                      >
+                        <EyeOff /> Hide
+                      </Button>
+                    )}
+                    {(l.status === "hidden" || l.status === "removed") && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={async () => {
+                          await runAdmin(
+                            api,
+                            `/admin/listings/${l.id}/restore`,
+                            {},
+                            reload,
+                          );
+                        }}
+                      >
+                        <RotateCcw /> Restore
+                      </Button>
+                    )}
+                    {l.status !== "removed" && (
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => setPending({ id: l.id, kind: "remove" })}
+                      >
+                        <Trash2 /> Remove
+                      </Button>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      {data && (
+        <AdminPagination
+          page={data.page}
+          totalPages={data.totalPages}
+          onChange={setPage}
+        />
       )}
 
       <ReasonDialog
@@ -195,6 +204,7 @@ function ListingsBody() {
             `/admin/listings/${pending?.id}/${pending?.kind}`,
             { reason },
             reload,
+            true,
           )
         }
       />

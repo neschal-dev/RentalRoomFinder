@@ -4,7 +4,7 @@ import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { MessagesLink } from "@/components/chat/messages-link";
 import { Logo } from "@/components/logo";
 import { CategoryTabs } from "@/components/category-tabs";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 // Smaller buttons on phones so the logo and the buttons fit on one line.
 const compact = "h-9 px-2.5 text-[13px] sm:h-11 sm:px-5 sm:text-sm";
@@ -41,14 +41,9 @@ export function SiteHeader() {
                 Post a place
               </Link>
               <SignInButton mode="redirect">
-                <button
-                  className={buttonVariants({
-                    variant: "outline",
-                    className: compact,
-                  })}
-                >
+                <Button variant="outline" className={compact}>
                   Sign in
-                </button>
+                </Button>
               </SignInButton>
             </Show>
             <Show when="signed-in">
