@@ -111,7 +111,7 @@ export function MyListingRow({
         </Link>
         {onDelete && (
           <Button
-            variant="danger"
+            variant="destructive"
             size="sm"
             onClick={() => onDelete(listing.id)}
           >

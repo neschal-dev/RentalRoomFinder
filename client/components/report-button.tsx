@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Show, SignInButton, useAuth } from "@clerk/nextjs";
 import { Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Modal as Dialog } from "@/components/ui/modal";
 import { createApi } from "@/lib/api";
 import { REPORT_REASON_LABELS } from "@/lib/admin";
 import { DEMO } from "@/lib/demo";

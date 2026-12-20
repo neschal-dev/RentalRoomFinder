@@ -110,7 +110,7 @@ export default function ReportsPage() {
               )}
               <Button
                 size="sm"
-                variant="danger"
+                variant="destructive"
                 onClick={() =>
                   setPending({ id: row.listing.id, kind: "remove" })
                 }

@@ -23,7 +23,7 @@ export default function MyListingsPage() {
         action={
           <Link
             href="/account/listings/new"
-            className={buttonVariants({ variant: "accent" })}
+            className={buttonVariants({ variant: "brand" })}
           >
             <PlusCircle /> Post a place
           </Link>
@@ -131,7 +131,7 @@ function MyListings() {
           </p>
           <Link
             href="/account/listings/new"
-            className={buttonVariants({ variant: "accent" })}
+            className={buttonVariants({ variant: "brand" })}
           >
             <PlusCircle /> Post your first place
           </Link>

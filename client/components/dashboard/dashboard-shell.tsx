@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { UserButton } from "@clerk/nextjs";
 import {
   Activity,
@@ -13,14 +13,26 @@ import {
   Users,
   LayoutDashboard,
   MessageCircle,
-  Menu,
   PlusCircle,
   Search,
-  X,
 } from "lucide-react";
 import { useUnread } from "@/components/chat/use-unread";
 import { useMe } from "@/components/use-me";
 import { Logo } from "@/components/logo";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 import { buttonVariants } from "@/components/ui/button";
 import { DEMO } from "@/lib/demo";
 import { cn } from "@/lib/utils";
@@ -90,10 +102,10 @@ const ADMIN_NAV = [
   },
 ];
 
-// The dashboard frame: a sidebar on the left (a slide-in menu on phones) and the page on the right.
+// The dashboard frame, built on shadcn's Sidebar: a fixed sidebar on wide screens
+// and a slide-in menu on phones (the trigger in the top bar opens it).
 export function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
   const unread = useUnread();
   const me = useMe();
   const inAdmin = pathname.startsWith("/admin");
@@ -114,88 +126,73 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   // An open conversation fills the whole area, like Messenger, with no page padding around it.
   const fullBleed = /^\/account\/messages\/[^/]+/.test(pathname);
 
-  const sidebar = (
-    <div className="flex h-full flex-col gap-6 p-4">
-      <Logo href={inAdmin ? "/admin" : "/account"} className="px-2 pt-1" />
-      {inAdmin && (
-        <Link
-          href="/account"
-          className="-mt-3 flex items-center gap-2 px-3 text-xs text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" /> Back to your dashboard
-        </Link>
-      )}
-
-      <nav className="flex flex-col gap-1" aria-label="Dashboard">
-        {nav.map(({ href, label, icon: Icon, isActive }) => {
-          const active = isActive(pathname);
-          return (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setOpen(false)}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                active
-                  ? "bg-primary text-primary-foreground"
-                  : "text-foreground/80 hover:bg-muted",
-              )}
-            >
-              <Icon className="size-4" aria-hidden="true" />
-              {label}
-              {href === "/account/messages" && unread > 0 && (
-                <span className="ml-auto flex min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-bold leading-5 text-white">
-                  {unread}
-                </span>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <div className="mt-auto space-y-3">
-        {DEMO && (
-          <p className="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning">
-            Demo mode: you are looking at sample listings. Nothing is saved.
-          </p>
-        )}
-        <Link
-          href="/listings"
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "w-full justify-start",
-          )}
-        >
-          <Search /> Find a place
-        </Link>
-        <div className="flex items-center gap-3 rounded-lg border border-border px-3 py-2">
-          <UserButton />
-          <span className="text-sm text-muted-foreground">Your account</span>
-        </div>
-      </div>
-    </div>
-  );
-
   return (
-    <div className={cn("flex", fullBleed ? "h-dvh" : "min-h-screen")}>
-      {/* Wide screens: the sidebar is always visible. */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-border bg-card md:block">
-        {sidebar}
-      </aside>
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader className="gap-3 p-4">
+          <Logo href={inAdmin ? "/admin" : "/account"} />
+          {inAdmin && (
+            <Link
+              href="/account"
+              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="size-3.5" /> Back to your dashboard
+            </Link>
+          )}
+        </SidebarHeader>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Phones: a small bar with a menu button. */}
-        <div className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur md:hidden">
-          <button
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            className="flex size-10 cursor-pointer items-center justify-center rounded-lg hover:bg-muted"
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarMenu>
+              {nav.map(({ href, label, icon: Icon, isActive }) => (
+                <SidebarMenuItem key={href}>
+                  <SidebarMenuButton
+                    isActive={isActive(pathname)}
+                    render={<Link href={href} />}
+                    className="h-10"
+                  >
+                    <Icon />
+                    <span>{label}</span>
+                  </SidebarMenuButton>
+                  {href === "/account/messages" && unread > 0 && (
+                    <SidebarMenuBadge className="bg-danger text-white">
+                      {unread}
+                    </SidebarMenuBadge>
+                  )}
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+
+        <SidebarFooter className="gap-3 p-4">
+          {DEMO && (
+            <p className="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning">
+              Demo mode: you are looking at sample listings. Nothing is saved.
+            </p>
+          )}
+          <Link
+            href="/listings"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "w-full justify-start",
+            )}
           >
-            <Menu className="size-5" />
-          </button>
+            <Search /> Find a place
+          </Link>
+          <div className="flex items-center gap-3 rounded-lg border border-sidebar-border bg-background px-3 py-2">
+            <UserButton />
+            <span className="text-sm text-muted-foreground">Your account</span>
+          </div>
+        </SidebarFooter>
+      </Sidebar>
+
+      <SidebarInset className={cn(fullBleed && "h-dvh")}>
+        {/* Phones: a small bar with the menu button. */}
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:hidden">
+          <SidebarTrigger className="size-10" />
           <Logo href="/account" />
-        </div>
+        </header>
 
         <main
           className={
@@ -206,28 +203,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         >
           {children}
         </main>
-      </div>
-
-      {/* Phones: the slide-in menu. */}
-      {open && (
-        <div className="fixed inset-0 z-30 md:hidden">
-          <button
-            aria-label="Close menu"
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setOpen(false)}
-          />
-          <div className="absolute inset-y-0 left-0 w-72 bg-card shadow-xl">
-            <button
-              onClick={() => setOpen(false)}
-              aria-label="Close menu"
-              className="absolute right-3 top-3 flex size-9 cursor-pointer items-center justify-center rounded-lg hover:bg-muted"
-            >
-              <X className="size-5" />
-            </button>
-            {sidebar}
-          </div>
-        </div>
-      )}
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

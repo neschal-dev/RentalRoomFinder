@@ -145,7 +145,7 @@ function ListingsBody() {
               {l.status !== "removed" && (
                 <Button
                   size="sm"
-                  variant="danger"
+                  variant="destructive"
                   onClick={() => setPending({ id: l.id, kind: "remove" })}
                 >
                   <Trash2 /> Remove

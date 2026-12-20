@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/field";
+import { Modal as Dialog } from "@/components/ui/modal";
+import { Textarea } from "@/components/ui/form-field";
 
 // Asks the admin WHY before an action. The reason is saved in the log and shown to the owner.
 export function ReasonDialog({

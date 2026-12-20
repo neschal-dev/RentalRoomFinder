@@ -1,8 +1,14 @@
 "use client";
 
+import {
+  Avatar as ShadAvatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
-// A round profile picture. Without a picture (or if it fails to load) the first letter is shown.
+// A round profile picture (shadcn's Avatar). Without a picture, or if it fails to load,
+// the first letter of the name is shown instead.
 export function Avatar({
   name,
   imageUrl,
@@ -13,22 +19,11 @@ export function Avatar({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        "relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-bold",
-        className,
-      )}
-    >
-      {name.charAt(0).toUpperCase()}
-      {imageUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={imageUrl}
-          alt=""
-          className="absolute inset-0 size-full object-cover"
-          onError={(e) => (e.currentTarget.style.display = "none")}
-        />
-      )}
-    </span>
+    <ShadAvatar className={cn("size-10", className)}>
+      {imageUrl && <AvatarImage src={imageUrl} alt="" />}
+      <AvatarFallback className="font-bold text-foreground">
+        {name.charAt(0).toUpperCase()}
+      </AvatarFallback>
+    </ShadAvatar>
   );
 }

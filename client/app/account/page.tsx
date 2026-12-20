@@ -41,7 +41,7 @@ export default function OverviewPage() {
         action={
           <Link
             href="/account/listings/new"
-            className={buttonVariants({ variant: "accent" })}
+            className={buttonVariants({ variant: "brand" })}
           >
             <PlusCircle /> Post a place
           </Link>

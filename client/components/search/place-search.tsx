@@ -13,7 +13,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { MapPickDialog } from "@/components/search/map-pick-dialog";
 import { MoneyInput } from "@/components/ui/controls";
-import { Popover } from "@/components/ui/popover";
+import { Popover } from "@/components/ui/dropdown-panel";
 import { KIND_HINT, POPULAR, suggest, type Place } from "@/lib/places";
 import { useLivePlaces } from "@/lib/use-live-places";
 import { mergePlaces } from "@/lib/use-live-places";

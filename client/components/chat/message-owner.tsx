@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Show, SignInButton, useAuth } from "@clerk/nextjs";
 import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/form-field";
 import { createApi } from "@/lib/api";
 import { MAX_MESSAGE_LENGTH } from "@/lib/chat";
 import { DEMO } from "@/lib/demo";

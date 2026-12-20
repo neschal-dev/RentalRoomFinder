@@ -130,7 +130,11 @@ function UsersBody() {
                   <RotateCcw /> Lift suspension
                 </Button>
               ) : (
-                <Button size="sm" variant="danger" onClick={() => setTarget(u)}>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => setTarget(u)}
+                >
                   <Ban /> Suspend
                 </Button>
               ))}

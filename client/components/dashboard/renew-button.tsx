@@ -30,7 +30,7 @@ export function RenewButton({
 
   return (
     <div className="flex flex-col items-start gap-1 sm:items-end">
-      <Button variant="accent" size="sm" onClick={click} disabled={busy}>
+      <Button variant="brand" size="sm" onClick={click} disabled={busy}>
         <RefreshCw />
         {busy ? "Renewing…" : label}
       </Button>

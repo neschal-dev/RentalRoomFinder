@@ -17,7 +17,7 @@ export function Logo({
           d="M7 16.5 16 8l9 8.5V25a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"
           className="fill-primary-foreground"
         />
-        <circle cx="16" cy="18" r="3.2" className="fill-accent" />
+        <circle cx="16" cy="18" r="3.2" className="fill-brand" />
       </svg>
       <span className="font-display text-lg font-semibold tracking-tight">
         FindMeAPlace
