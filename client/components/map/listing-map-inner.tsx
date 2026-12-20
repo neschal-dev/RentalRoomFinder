@@ -15,7 +15,12 @@ export type ListingMapProps = {
 
 // The map on a listing page. It talks to Leaflet directly, which only works in the browser,
 // so it is loaded through listing-map.tsx.
-export default function ListingMapInner({ latitude, longitude, precision, radiusMeters }: ListingMapProps) {
+export default function ListingMapInner({
+  latitude,
+  longitude,
+  precision,
+  radiusMeters,
+}: ListingMapProps) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,7 +36,9 @@ export default function ListingMapInner({ latitude, longitude, precision, radius
     addTiles(map);
 
     if (precision === "exact") {
-      L.marker([latitude, longitude], { icon: pinIcon, keyboard: false }).addTo(map);
+      L.marker([latitude, longitude], { icon: pinIcon, keyboard: false }).addTo(
+        map,
+      );
     } else {
       L.circle([latitude, longitude], {
         radius: radiusMeters ?? 400,

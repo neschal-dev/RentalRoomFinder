@@ -6,8 +6,7 @@ import { DEMO, sampleDetail, searchSample } from "./demo";
 import type { ListingDetail, SearchResponse } from "./listings";
 
 export type SearchResult =
-  | { ok: true; data: SearchResponse }
-  | { ok: false; message: string };
+  { ok: true; data: SearchResponse } | { ok: false; message: string };
 
 export async function fetchSearch(
   query: URLSearchParams,

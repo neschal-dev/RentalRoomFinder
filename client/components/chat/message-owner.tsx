@@ -15,11 +15,16 @@ import { errorLines } from "@/lib/listings";
 export function MessageOwner({
   listingId,
   title,
+  ownerName,
 }: {
   listingId: string;
   title: string;
+  ownerName: string;
 }) {
   const router = useRouter();
+  // "Sita Shrestha" -> "Sita". The generic fallback name reads better as "the owner".
+  const firstName =
+    ownerName === "FindMeAPlace user" ? "the owner" : ownerName.split(" ")[0];
   const { getToken } = useAuth();
   const api = useMemo(() => createApi(getToken), [getToken]);
   const [body, setBody] = useState(`Hi, is "${title}" still available? `);
@@ -51,7 +56,7 @@ export function MessageOwner({
         value={body}
         maxLength={MAX_MESSAGE_LENGTH}
         onChange={(e) => setBody(e.target.value)}
-        aria-label="Your message to the owner"
+        aria-label={`Your message to ${firstName}`}
       />
       {error && (
         <p role="alert" className="text-sm text-danger">
@@ -69,8 +74,8 @@ export function MessageOwner({
   );
 
   return (
-    <div className="space-y-3 border-t border-border pt-5">
-      <p className="text-sm font-bold">Message the owner</p>
+    <div className="space-y-3">
+      <p className="text-sm font-bold">Message {firstName}</p>
       {DEMO ? (
         composer
       ) : (
@@ -78,7 +83,7 @@ export function MessageOwner({
           <Show when="signed-out">
             <SignInButton mode="redirect">
               <Button className="w-full">
-                <MessageCircle /> Sign in to message the owner
+                <MessageCircle /> Sign in to message {firstName}
               </Button>
             </SignInButton>
           </Show>

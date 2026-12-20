@@ -14,6 +14,7 @@ import { ClerkAuthGuard } from '../src/auth/guard/guard.guard.js';
 import { env } from '../src/env.js';
 import { RoutingService } from '../src/routing/routing.service.js';
 import { db } from '../src/prisma/db.js';
+import { ProfileService } from '../src/profiles/profile.service.js';
 import { UsersService } from '../src/users/users.service.js';
 
 // These tests ERASE every table. Never point them at your real development database.
@@ -121,6 +122,15 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideGuard(ClerkAuthGuard)
     .useClass(FakeAuthGuard)
+    // No call to Clerk in tests.
+    .overrideProvider(ProfileService)
+    .useValue({
+      get: async () => ({
+        name: 'Test Owner',
+        imageUrl: null,
+        memberSince: '2026-11-01T00:00:00Z',
+      }),
+    })
     .compile();
 
   app = moduleRef.createNestApplication();
@@ -1078,7 +1088,9 @@ describe('fair price', () => {
   it('shows the label on search cards and recalculates when the rent is edited', async () => {
     const id = created['cheap']!;
     const card = (
-      await http().get('/listings?propertyType=house&city=Kathmandu').expect(200)
+      await http()
+        .get('/listings?propertyType=house&city=Kathmandu')
+        .expect(200)
     ).body.items.find((i: { id: string }) => i.id === id);
     expect(card.fairPriceLabel).toBe('below');
 
@@ -1088,5 +1100,16 @@ describe('fair price', () => {
       .send({ rentPrice: 32000 })
       .expect(200);
     expect(edited.body.fairPriceLabel).toBe('fair');
+  });
+
+  it('shows who listed the place, and only the name, picture and join date', async () => {
+    const id = await post('fair-owner', 32000);
+    const res = await http().get(`/listings/${id}`).expect(200);
+    expect(res.body.owner).toEqual({
+      name: 'Test Owner',
+      imageUrl: null,
+      memberSince: '2026-11-01T00:00:00Z',
+    });
+    expect(res.body).not.toHaveProperty('ownerId');
   });
 });

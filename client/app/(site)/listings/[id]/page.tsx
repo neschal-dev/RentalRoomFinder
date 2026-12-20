@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { MessageOwner } from "@/components/chat/message-owner";
+import { OwnerCard } from "@/components/owner-card";
 import { FairPricePanel } from "@/components/fair-price";
 import { Gallery } from "@/components/gallery";
 import { ListingMap } from "@/components/map/listing-map";
@@ -205,7 +206,14 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 value={PARKING_LABELS[listing.parking]}
               />
             </dl>
-            <MessageOwner listingId={listing.id} title={listing.title} />
+            <div className="space-y-4 border-t border-border pt-5">
+              <OwnerCard owner={listing.owner} />
+              <MessageOwner
+                listingId={listing.id}
+                title={listing.title}
+                ownerName={listing.owner.name}
+              />
+            </div>
           </div>
         </aside>
       </div>

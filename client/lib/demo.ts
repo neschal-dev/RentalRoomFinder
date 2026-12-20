@@ -102,7 +102,16 @@ export function searchSample(query: URLSearchParams): SearchResponse {
 
 export function sampleDetail(id: string): ListingDetail | null {
   const found = getSampleListings().find((l) => l.id === id);
-  return found && isPublic(found) ? found : null;
+  return found && isPublic(found)
+    ? {
+        ...found,
+        owner: {
+          name: "Sita Shrestha",
+          imageUrl: null,
+          memberSince: "2026-10-12T00:00:00Z",
+        },
+      }
+    : null;
 }
 
 // The logged-in demo user's own listings, in every status.

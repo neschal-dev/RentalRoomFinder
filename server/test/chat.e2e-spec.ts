@@ -13,7 +13,7 @@ import { AppModule } from '../src/app.module.js';
 import { ClerkAuthGuard } from '../src/auth/guard/guard.guard.js';
 import { env } from '../src/env.js';
 import { db } from '../src/prisma/db.js';
-import { ProfileService } from '../src/chat/profile.service.js';
+import { ProfileService } from '../src/profiles/profile.service.js';
 import { UsersService } from '../src/users/users.service.js';
 
 // These tests ERASE every table. Never point them at your real development database.

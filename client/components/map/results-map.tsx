@@ -11,7 +11,11 @@ const Inner = dynamic(() => import("./results-map-inner"), {
 
 export function ResultsMap(props: ResultsMapProps) {
   return (
-    <div role="region" aria-label="Map of the results" className="isolate size-full overflow-hidden">
+    <div
+      role="region"
+      aria-label="Map of the results"
+      className="isolate size-full overflow-hidden"
+    >
       <Inner {...props} />
     </div>
   );

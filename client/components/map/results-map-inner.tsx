@@ -100,7 +100,11 @@ export default function ResultsMapInner({
       points.push([destination.latitude, destination.longitude]);
     }
     if (points.length > 0) {
-      map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 15, animate: false });
+      map.fitBounds(L.latLngBounds(points), {
+        padding: [48, 48],
+        maxZoom: 15,
+        animate: false,
+      });
     }
   }, [places, destination]);
 

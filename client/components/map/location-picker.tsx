@@ -11,7 +11,11 @@ const Inner = dynamic(() => import("./location-picker-inner"), {
 
 export function LocationPicker(props: LocationPickerProps) {
   return (
-    <div role="region" aria-label="Pick the location on the map" className="isolate h-72 overflow-hidden rounded-xl border border-border sm:h-96">
+    <div
+      role="region"
+      aria-label="Pick the location on the map"
+      className="isolate h-72 overflow-hidden rounded-xl border border-border sm:h-96"
+    >
       <Inner {...props} />
     </div>
   );

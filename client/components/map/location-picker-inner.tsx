@@ -12,7 +12,11 @@ export type LocationPickerProps = {
 };
 
 // The map in the listing form: click anywhere, or drag the pin, to set the location.
-export default function LocationPickerInner({ latitude, longitude, onChange }: LocationPickerProps) {
+export default function LocationPickerInner({
+  latitude,
+  longitude,
+  onChange,
+}: LocationPickerProps) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
@@ -31,7 +35,10 @@ export default function LocationPickerInner({ latitude, longitude, onChange }: L
     const map = L.map(element, { center: [latitude, longitude], zoom: 16 });
     addTiles(map);
 
-    const marker = L.marker([latitude, longitude], { icon: pinIcon, draggable: true }).addTo(map);
+    const marker = L.marker([latitude, longitude], {
+      icon: pinIcon,
+      draggable: true,
+    }).addTo(map);
     marker.on("dragend", () => {
       const point = marker.getLatLng();
       onChangeRef.current(point.lat, point.lng);

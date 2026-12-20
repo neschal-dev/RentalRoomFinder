@@ -2,10 +2,18 @@ import { Injectable } from '@nestjs/common';
 import { clerk } from '../clerk/clerk.js';
 import { db } from '../prisma/db.js';
 
-export type Profile = { name: string; imageUrl: string | null };
+export type Profile = {
+  name: string;
+  imageUrl: string | null;
+  memberSince: string | null; // when they joined FindMeAPlace, an ISO date
+};
 
 const CACHE_MINUTES = 10;
-const FALLBACK: Profile = { name: 'FindMeAPlace user', imageUrl: null };
+const FALLBACK: Profile = {
+  name: 'FindMeAPlace user',
+  imageUrl: null,
+  memberSince: null,
+};
 
 // The name and profile picture of a person, as they set them in Clerk. We do not copy them into our
 // own table, so they are always current. Each answer is remembered for 10 minutes so an open
@@ -30,6 +38,7 @@ export class ProfileService {
         profile = {
           name: name || person.username || FALLBACK.name,
           imageUrl: person.imageUrl || null,
+          memberSince: String(row.createdAt),
         };
       }
     } catch {

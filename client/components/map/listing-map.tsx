@@ -13,7 +13,11 @@ const Inner = dynamic(() => import("./listing-map-inner"), {
 // The map on a listing page: a pin when the owner shares the exact spot, a circle when not.
 export function ListingMap(props: ListingMapProps) {
   return (
-    <div role="region" aria-label="Map of the area" className="isolate h-80 overflow-hidden rounded-2xl border border-border">
+    <div
+      role="region"
+      aria-label="Map of the area"
+      className="isolate h-80 overflow-hidden rounded-2xl border border-border"
+    >
       <Inner {...props} />
     </div>
   );

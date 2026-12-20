@@ -9,7 +9,7 @@ import {
 import { and, or } from '@prisma/orm-postgres/orm-client';
 import type { LocalUser } from '../auth/types/local-user.type.js';
 import { db } from '../prisma/db.js';
-import { ProfileService } from './profile.service.js';
+import { ProfileService } from '../profiles/profile.service.js';
 
 const INBOX_LIMIT = 50;
 const THREAD_LIMIT = 300; // newest messages returned for one thread

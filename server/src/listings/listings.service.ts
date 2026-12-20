@@ -9,6 +9,7 @@ import {
 import { and } from '@prisma/orm-postgres/orm-client';
 import type { LocalUser } from '../auth/types/local-user.type.js';
 import { db } from '../prisma/db.js';
+import { ProfileService } from '../profiles/profile.service.js';
 import { PricingService } from '../pricing/pricing.service.js';
 import { RoutingService } from '../routing/routing.service.js';
 import type { CreateListingDto } from './dto/create-listing.dto.js';
@@ -41,6 +42,7 @@ export class ListingsService {
   constructor(
     @Inject(RoutingService) private readonly routing: RoutingService,
     @Inject(PricingService) private readonly pricing: PricingService,
+    @Inject(ProfileService) private readonly profiles: ProfileService,
   ) {}
 
   // -------------------------------------------------------------------------
@@ -225,14 +227,16 @@ export class ListingsService {
 
       const byId = new Map(rows.map((row) => [row.id, row]));
       return {
-        items: inside.slice(offset, offset + pageSize).map(({ id, minutes }) => {
-          const row = byId.get(id)!;
-          return {
-            ...toPublicCard(row),
-            cover: row.media[0] ?? null,
-            travelMinutes: minutes,
-          };
-        }),
+        items: inside
+          .slice(offset, offset + pageSize)
+          .map(({ id, minutes }) => {
+            const row = byId.get(id)!;
+            return {
+              ...toPublicCard(row),
+              cover: row.media[0] ?? null,
+              travelMinutes: minutes,
+            };
+          }),
         page,
         pageSize,
         total: matching,
@@ -290,9 +294,18 @@ export class ListingsService {
         .include('media', (m) => m.orderBy((x) => x.sortOrder.asc()))
         .include('facilities', (f) => f.include('facility'))
         .first();
-      if (fresh) return toPublicDetail(fresh);
+      if (fresh) return this.withOwner(fresh);
     }
-    return toPublicDetail(row);
+    return this.withOwner(row);
+  }
+
+  // The public detail plus "who listed it": the owner's name, picture and join date.
+  // The name is public on purpose (like "Hosted by" on other sites). Their contact details are not.
+  private async withOwner<
+    Row extends Parameters<typeof toPublicDetail>[0] & { ownerId: string },
+  >(row: Row) {
+    const owner = await this.profiles.get(row.ownerId);
+    return { ...toPublicDetail(row), owner };
   }
 
   // The facilities an owner can tick on the listing form (WiFi, water ...), A to Z.

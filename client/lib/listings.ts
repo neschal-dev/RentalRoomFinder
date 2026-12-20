@@ -58,15 +58,24 @@ export type PublicLocation = {
 export type ListingCard = ListingFields &
   PublicLocation & { cover: Media | null; travelMinutes?: number | null };
 
-// The public detail page.
-export type ListingDetail = ListingFields &
+// The person who listed a place, as shown on its page. Name and picture come from their account.
+export type ListingOwner = {
+  name: string;
+  imageUrl: string | null;
+  memberSince: string | null; // when they joined, an ISO date
+};
+
+type ListingBody = ListingFields &
   PublicLocation & {
     media: Media[];
     facilities: Facility[];
   };
 
+// The public detail page.
+export type ListingDetail = ListingBody & { owner: ListingOwner };
+
 // What the owner sees about their own listing (adds status and expiry).
-export type MyListing = ListingDetail & {
+export type MyListing = ListingBody & {
   ownerId: string;
   status: ListingStatus;
   expiresAt: string | null;
