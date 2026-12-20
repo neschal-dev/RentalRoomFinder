@@ -8,6 +8,7 @@ import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ListingsModule } from './listings/listings.module.js';
 import { ChatModule } from './chat/chat.module.js';
+import { ModerationModule } from './moderation/moderation.module.js';
 import { MediaModule } from './media/media.module.js';
 import { PlacesModule } from './places/places.module.js';
 
@@ -21,6 +22,7 @@ import { PlacesModule } from './places/places.module.js';
     MediaModule,
     PlacesModule,
     ChatModule,
+    ModerationModule,
   ],
   controllers: [AppController],
   providers: [

@@ -164,7 +164,7 @@ export class ChatService {
           m.senderId.neq(user.id),
           m.readAt.isNull(),
         ),
-      ).update({ readAt: Temporal.Now.instant() });
+      ).updateAll({ readAt: Temporal.Now.instant() });
     }
 
     const listing = await db.orm.public.Listing.where({

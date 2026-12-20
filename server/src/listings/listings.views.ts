@@ -36,6 +36,7 @@ const OWNER_EXTRA_KEYS = [
   'latitude',
   'longitude',
   'showExactLocation',
+  'hiddenReason',
 ] as const;
 
 // The columns publicLocation needs.

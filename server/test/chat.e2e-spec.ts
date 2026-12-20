@@ -254,6 +254,36 @@ describe('reading and replying', () => {
   });
 });
 
+describe('unread messages', () => {
+  it('clears ALL unread messages when the thread is opened, not just one', async () => {
+    const res = await http()
+      .post('/conversations')
+      .set(as('tenant-d'))
+      .send({ listingId, body: 'One' })
+      .expect(201);
+    const id = res.body.id;
+    for (const body of ['Two', 'Three']) {
+      await http()
+        .post(`/conversations/${id}/messages`)
+        .set(as('tenant-d'))
+        .send({ body })
+        .expect(201);
+    }
+    const before = await http()
+      .get('/conversations')
+      .set(as('owner'))
+      .expect(200);
+    expect(before.body.find((c: { id: string }) => c.id === id).unread).toBe(3);
+
+    await http().get(`/conversations/${id}`).set(as('owner')).expect(200);
+    const after = await http()
+      .get('/conversations')
+      .set(as('owner'))
+      .expect(200);
+    expect(after.body.find((c: { id: string }) => c.id === id).unread).toBe(0);
+  });
+});
+
 describe('spam control', () => {
   it('stops someone who sends more than 20 messages in a minute', async () => {
     const res = await http()

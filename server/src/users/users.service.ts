@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { db } from '../prisma/db.js';
 import { clerk } from '../clerk/clerk.js';
 
@@ -9,6 +9,12 @@ export class UsersService {
   async findOrCreateByClerkId(clerkId: string) {
     const existing = await db.orm.public.User.where({ clerkId }).first();
     if (existing) {
+      // Every protected request passes through here, so this is where a suspended account stops.
+      if (existing.bannedAt) {
+        throw new ForbiddenException(
+          `Your account is suspended${existing.banReason ? `: ${existing.banReason}` : '.'}`,
+        );
+      }
       return existing;
     }
 

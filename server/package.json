@@ -22,7 +22,8 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "contract:emit": "prisma contract emit",
     "seed": "tsx scripts/seed-listings.ts",
-    "seed:clear": "tsx scripts/seed-listings.ts --clear"
+    "seed:clear": "tsx scripts/seed-listings.ts --clear",
+    "make-admin": "tsx scripts/make-admin.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.88",

@@ -20,12 +20,15 @@ model User {
   role          UserRole  @default(User)
   phoneVerified Boolean   @default(false)
   freePostUsed  Boolean   @default(false) // the free first post
+  bannedAt      DateTime? // set when an admin suspends this account
+  banReason     String?
   createdAt     DateTime  @default(now())
   updatedAt     temporal.UpdatedAt
 
   listings      Listing[]
   payments      Payment[]
   reports       Report[]
+  adminActions  AdminAction[]
 
   // Chat: threads where this user is the tenant, threads where this user is the owner, and sent messages
   tenantConversations Conversation[] @relation("ConversationTenant")
@@ -119,6 +122,7 @@ model Listing {
   fairPriceLabel     FairPriceLabel?
   comparableCount    Int                @default(0)
   fairPriceUpdatedAt DateTime?
+  hiddenReason       String? // why an admin or the system hid it; shown to the owner
 
   // Life of the listing
   status             ListingStatus      @default(PendingPayment)
@@ -232,6 +236,7 @@ model Report {
   reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
   reason     ReportReason
   createdAt  DateTime     @default(now())
+  dismissedAt DateTime? // an admin looked at it and kept the listing: it no longer counts
 
   @@unique([listingId, reporterId])
   @@index([reporterId])
@@ -272,4 +277,21 @@ model Message {
 
   @@index([conversationId, createdAt])
   @@map("messages")
+}
+
+// ------------------------------------------------------------
+// Admin log: every action an admin takes (hide, remove, ban ...), kept for accountability.
+// ------------------------------------------------------------
+model AdminAction {
+  id         Uuid     @id @onCreate(uuid())
+  adminId    Uuid
+  admin      User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  action     String // "hide_listing", "ban_user" ...
+  targetType String // "listing" or "user"
+  targetId   Uuid
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("admin_actions")
 }
