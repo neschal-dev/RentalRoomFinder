@@ -128,13 +128,18 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   return (
     <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader className="gap-3 p-4">
-          <Logo href={inAdmin ? "/admin" : "/account"} />
+      {/* collapsible="icon": the button in the top bar (or Ctrl+B) shrinks the sidebar to
+          a thin strip of icons, and opens it again. */}
+      <Sidebar collapsible="icon">
+        <SidebarHeader className="gap-3 p-4 group-data-[collapsible=icon]:p-2">
+          <Logo
+            href={inAdmin ? "/admin" : "/account"}
+            className="group-data-[collapsible=icon]:[&>span]:hidden"
+          />
           {inAdmin && (
             <Link
               href="/account"
-              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
+              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:hidden"
             >
               <ArrowLeft className="size-3.5" /> Back to your dashboard
             </Link>
@@ -149,6 +154,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                   <SidebarMenuButton
                     isActive={isActive(pathname)}
                     render={<Link href={href} />}
+                    tooltip={label}
                     className="h-10"
                   >
                     <Icon />
@@ -165,24 +171,28 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </SidebarGroup>
         </SidebarContent>
 
-        <SidebarFooter className="gap-3 p-4">
+        <SidebarFooter className="gap-3 p-4 group-data-[collapsible=icon]:p-2">
           {DEMO && (
-            <p className="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning">
+            <p className="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning group-data-[collapsible=icon]:hidden">
               Demo mode: you are looking at sample listings. Nothing is saved.
             </p>
           )}
           <Link
             href="/listings"
+            aria-label="Find a place"
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "w-full justify-start",
+              "w-full justify-start group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0",
             )}
           >
-            <Search /> Find a place
+            <Search />
+            <span className="group-data-[collapsible=icon]:hidden">
+              Find a place
+            </span>
           </Link>
           {/* Clerk's own account menu: the photo and the person's name, with
               "Manage account" and "Sign out" inside. */}
-          <div className="rounded-lg border border-sidebar-border bg-background px-3 py-2">
+          <div className="rounded-lg border border-sidebar-border bg-background px-3 py-2 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0">
             <UserButton
               showName
               appearance={{
@@ -190,7 +200,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                   rootBox: "w-full",
                   userButtonBox: "w-full flex-row-reverse justify-end gap-3",
                   userButtonOuterIdentifier:
-                    "max-w-40 truncate text-sm font-medium text-foreground",
+                    "max-w-40 truncate text-sm font-medium text-foreground group-data-[collapsible=icon]:hidden",
                 },
               }}
             />
@@ -199,10 +209,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       </Sidebar>
 
       <SidebarInset className={cn(fullBleed && "h-dvh")}>
-        {/* Phones: a small bar with the menu button. */}
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:hidden">
-          <SidebarTrigger className="size-10" />
-          <Logo href="/account" />
+        {/* The top bar holds the button that collapses the sidebar (and opens the menu on
+            phones). The logo shows here only on phones, where the sidebar is hidden. */}
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:h-12">
+          <SidebarTrigger className="size-9" />
+          <Logo href="/account" className="md:hidden" />
         </header>
 
         <main
