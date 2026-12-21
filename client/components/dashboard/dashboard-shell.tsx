@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { UserButton } from "@clerk/nextjs";
 import {
   Activity,
   ArrowLeft,
@@ -16,6 +15,7 @@ import {
   PlusCircle,
   Search,
 } from "lucide-react";
+import { AccountMenu } from "@/components/dashboard/account-menu";
 import { useUnread } from "@/components/chat/use-unread";
 import { useMe } from "@/components/use-me";
 import { Logo } from "@/components/logo";
@@ -33,7 +33,6 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { buttonVariants } from "@/components/ui/button";
 import { DEMO } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
@@ -133,7 +132,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <Sidebar collapsible="icon">
         <SidebarHeader className="gap-3 p-4 group-data-[collapsible=icon]:p-2">
           <Logo
-            href={inAdmin ? "/admin" : "/account"}
+            href="/"
             className="group-data-[collapsible=icon]:[&>span]:hidden"
           />
           {inAdmin && (
@@ -177,34 +176,19 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               Demo mode: you are looking at sample listings. Nothing is saved.
             </p>
           )}
-          <Link
-            href="/listings"
-            aria-label="Find a place"
-            className={cn(
-              buttonVariants({ variant: "outline" }),
-              "w-full justify-start group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0",
-            )}
-          >
-            <Search />
-            <span className="group-data-[collapsible=icon]:hidden">
-              Find a place
-            </span>
-          </Link>
-          {/* Clerk's own account menu: the photo and the person's name, with
-              "Manage account" and "Sign out" inside. */}
-          <div className="rounded-lg border border-sidebar-border bg-background px-3 py-2 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0">
-            <UserButton
-              showName
-              appearance={{
-                elements: {
-                  rootBox: "w-full",
-                  userButtonBox: "w-full flex-row-reverse justify-end gap-3",
-                  userButtonOuterIdentifier:
-                    "max-w-40 truncate text-sm font-medium text-foreground group-data-[collapsible=icon]:hidden",
-                },
-              }}
-            />
-          </div>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                render={<Link href="/listings" />}
+                tooltip="Find a place"
+                className="h-10 border border-sidebar-border bg-background"
+              >
+                <Search />
+                <span>Find a place</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+          <AccountMenu />
         </SidebarFooter>
       </Sidebar>
 
@@ -213,7 +197,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             phones). The logo shows here only on phones, where the sidebar is hidden. */}
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:h-12">
           <SidebarTrigger className="size-9" />
-          <Logo href="/account" className="md:hidden" />
+          <Logo href="/" className="md:hidden" />
         </header>
 
         <main
