@@ -1,13 +1,20 @@
 "use client";
 
-import { Grid2x2, X } from "lucide-react";
-import { useRef } from "react";
+import { Grid2x2 } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { Media } from "@/lib/listings";
 
 // The photo grid at the top of a listing: one big photo and up to four small ones.
 // "Show all photos" opens every photo in a pop-up.
 export function Gallery({ images }: { images: Media[] }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [showAll, setShowAll] = useState(false);
   const [main, ...rest] = images;
   const small = rest.slice(0, 4);
 
@@ -19,7 +26,7 @@ export function Gallery({ images }: { images: Media[] }) {
     );
   }
 
-  const open = () => dialog.current?.showModal();
+  const open = () => setShowAll(true);
 
   return (
     <>
@@ -66,45 +73,39 @@ export function Gallery({ images }: { images: Media[] }) {
         </div>
 
         {images.length > 1 && (
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={open}
-            className="absolute bottom-4 right-4 flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-900 bg-white px-3.5 py-2 text-sm font-semibold text-neutral-900 shadow-sm hover:bg-neutral-100"
+            className="absolute bottom-4 right-4 border border-foreground/80 bg-background shadow-sm"
           >
-            <Grid2x2 className="size-4" /> Show all photos
-          </button>
+            <Grid2x2 /> Show all photos
+          </Button>
         )}
       </div>
 
-      <dialog
-        ref={dialog}
-        onClick={(e) => e.target === dialog.current && dialog.current?.close()}
-        className="m-auto h-[min(90vh,60rem)] w-[min(60rem,calc(100%-1.5rem))] rounded-2xl border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/70"
-      >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card px-4 py-3">
-          <p className="font-display font-semibold">{images.length} photos</p>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={() => dialog.current?.close()}
-            className="flex size-9 cursor-pointer items-center justify-center rounded-full hover:bg-muted"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
-        <div className="space-y-3 p-4">
-          {images.map((item) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={item.id}
-              src={item.url}
-              alt=""
-              loading="lazy"
-              className="w-full rounded-xl"
-            />
-          ))}
-        </div>
-      </dialog>
+      <Dialog open={showAll} onOpenChange={setShowAll}>
+        <DialogContent className="h-[min(90vh,60rem)] w-[min(60rem,calc(100%-1.5rem))] max-w-none gap-0 overflow-y-auto rounded-2xl p-0 sm:max-w-none">
+          <DialogHeader className="sticky top-0 z-10 border-b bg-card px-4 py-3 pr-14">
+            <DialogTitle className="font-semibold">
+              {images.length} photos
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 p-4">
+            {showAll &&
+              images.map((item) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={item.id}
+                  src={item.url}
+                  alt=""
+                  loading="lazy"
+                  className="w-full rounded-xl"
+                />
+              ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

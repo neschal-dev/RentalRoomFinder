@@ -99,8 +99,9 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
     : "Places";
   const heading = values.city ? `${kind} in ${values.city}` : `${kind} to rent`;
 
+  // "top" and "bottom" are handed to a client component as props, so each gets a fixed key.
   const top = (
-    <div className="mb-5 mt-4">
+    <div key="results-top" className="mb-5 mt-4">
       <h1 className="text-2xl font-bold tracking-tight sm:text-[1.7rem]">
         {heading}
       </h1>
@@ -160,6 +161,7 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
   const bottom =
     result.data.totalPages > 1 ? (
       <nav
+        key="results-bottom"
         className="mt-12 flex items-center justify-center gap-4 text-sm"
         aria-label="Pages"
       >

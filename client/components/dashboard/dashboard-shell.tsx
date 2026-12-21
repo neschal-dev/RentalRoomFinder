@@ -180,9 +180,20 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           >
             <Search /> Find a place
           </Link>
-          <div className="flex items-center gap-3 rounded-lg border border-sidebar-border bg-background px-3 py-2">
-            <UserButton />
-            <span className="text-sm text-muted-foreground">Your account</span>
+          {/* Clerk's own account menu: the photo and the person's name, with
+              "Manage account" and "Sign out" inside. */}
+          <div className="rounded-lg border border-sidebar-border bg-background px-3 py-2">
+            <UserButton
+              showName
+              appearance={{
+                elements: {
+                  rootBox: "w-full",
+                  userButtonBox: "w-full flex-row-reverse justify-end gap-3",
+                  userButtonOuterIdentifier:
+                    "max-w-40 truncate text-sm font-medium text-foreground",
+                },
+              }}
+            />
           </div>
         </SidebarFooter>
       </Sidebar>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import {
   GripHorizontal,
   Map as MapIcon,
@@ -123,22 +124,19 @@ export function FloatingMap({
 
   if (mode === "closed") {
     return (
-      <button
+      <Button
         type="button"
         onClick={() => change("open")}
-        className="fixed bottom-5 right-5 z-40 flex h-12 cursor-pointer items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-xl transition-transform hover:scale-105"
+        className="fixed bottom-5 right-5 z-40 h-12 gap-2 rounded-full px-5 font-semibold shadow-xl transition-transform hover:scale-105"
       >
-        <MapIcon className="size-4" />
+        <MapIcon />
         Map
-      </button>
+      </Button>
     );
   }
 
   const full = mode === "full";
   const isLarge = size.width >= 600;
-  const iconButton =
-    "flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-muted";
-
   return (
     <section
       aria-label="Map of the places"
@@ -163,42 +161,44 @@ export function FloatingMap({
         </p>
         <div className="flex items-center">
           {!full && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               aria-label={
                 isLarge ? "Make the map smaller" : "Make the map bigger"
               }
-              className={iconButton}
+              className="rounded-full"
               onClick={() => {
                 const next = isLarge ? SMALL : LARGE;
                 setSize(next);
                 remember({ size: next });
               }}
             >
-              {isLarge ? (
-                <Minimize2 className="size-4" />
-              ) : (
-                <Maximize2 className="size-4" />
-              )}
-            </button>
+              {isLarge ? <Minimize2 /> : <Maximize2 />}
+            </Button>
           )}
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             aria-label={full ? "Leave full screen" : "Full screen"}
-            className={iconButton}
+            className="rounded-full"
             onClick={() => change(full ? "open" : "full")}
           >
-            {full ? <X className="size-4" /> : <Scan className="size-4" />}
-          </button>
+            {full ? <X /> : <Scan />}
+          </Button>
           {!full && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               aria-label="Hide the map"
-              className={iconButton}
+              className="rounded-full"
               onClick={() => change("closed")}
             >
-              <Minus className="size-4" />
-            </button>
+              <Minus />
+            </Button>
           )}
         </div>
       </div>
@@ -240,14 +240,16 @@ export function FloatingMap({
                   </p>
                 </div>
               </Link>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 aria-label="Close"
                 onClick={() => setSelectedId(null)}
-                className="absolute right-1.5 top-1.5 flex size-6 cursor-pointer items-center justify-center rounded-full hover:bg-muted"
+                className="absolute right-1.5 top-1.5 rounded-full"
               >
-                <X className="size-3.5" />
-              </button>
+                <X />
+              </Button>
             </div>
           </div>
         )}

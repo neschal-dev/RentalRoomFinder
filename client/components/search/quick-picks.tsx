@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { LocateFixed } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -61,24 +62,24 @@ export function QuickPicks() {
     );
   }
 
-  const chip =
-    "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border px-4 text-sm font-medium transition-colors hover:border-foreground";
+  const chip = "h-9 rounded-full px-4";
 
   return (
     <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-      <button type="button" onClick={locate} className={chip}>
-        <LocateFixed className="size-4" />
+      <Button type="button" variant="outline" onClick={locate} className={chip}>
+        <LocateFixed />
         Use my location
-      </button>
+      </Button>
       {QUICK.map((name) => (
-        <button
+        <Button
           key={name}
           type="button"
+          variant="outline"
           onClick={() => pick(name)}
           className={chip}
         >
           {name.split(",")[0]}
-        </button>
+        </Button>
       ))}
       {notice && (
         <p className="w-full text-center text-sm text-muted-foreground">

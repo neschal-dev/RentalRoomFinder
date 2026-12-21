@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   useCallback,
@@ -40,30 +41,33 @@ export function Carousel({ children }: { children: ReactNode }) {
       });
   }
 
-  const arrow =
-    "hidden size-9 cursor-pointer items-center justify-center rounded-full border border-border bg-card shadow-sm transition-opacity hover:shadow-md disabled:cursor-default disabled:opacity-30 md:flex";
+  const arrow = "hidden size-9 rounded-full bg-card shadow-sm md:inline-flex";
 
   return (
     <div className="relative">
       <div className="mb-3 flex justify-end gap-2 md:absolute md:-top-12 md:right-0 md:mb-0">
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           aria-label="Scroll back"
           disabled={!canGoBack}
           onClick={() => scroll(-1)}
           className={arrow}
         >
-          <ChevronLeft className="size-4" />
-        </button>
-        <button
+          <ChevronLeft />
+        </Button>
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           aria-label="Scroll forward"
           disabled={!canGoOn}
           onClick={() => scroll(1)}
           className={arrow}
         >
-          <ChevronRight className="size-4" />
-        </button>
+          <ChevronRight />
+        </Button>
       </div>
       <div
         ref={track}

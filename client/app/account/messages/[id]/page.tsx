@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
@@ -255,8 +257,7 @@ export default function ThreadPage() {
           </p>
         )}
         <div className="flex items-end gap-2">
-          <textarea
-            data-bare
+          <Textarea
             rows={1}
             value={text}
             maxLength={MAX_MESSAGE_LENGTH}
@@ -270,17 +271,18 @@ export default function ThreadPage() {
             }}
             placeholder="Write a message"
             aria-label="Write a message"
-            className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-border bg-background px-4 py-2.5 text-sm focus:border-foreground"
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl px-4 py-2.5"
           />
-          <button
+          <Button
             type="button"
+            size="icon-lg"
             onClick={send}
             disabled={sending || text.trim().length === 0}
             aria-label="Send"
-            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            className="size-11 rounded-full"
           >
-            <SendHorizontal className="size-5" />
-          </button>
+            <SendHorizontal />
+          </Button>
         </div>
       </div>
     </div>
