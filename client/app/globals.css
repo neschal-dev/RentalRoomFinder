@@ -136,6 +136,14 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Without this, every border without a colour of its own takes the text colour,
+   which is white in dark mode. Now they all use the soft "border" colour. */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
