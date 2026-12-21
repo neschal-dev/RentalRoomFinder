@@ -19,11 +19,8 @@ export function AdminGate({ children }: { children: ReactNode }) {
         <p className="max-w-xs text-sm text-muted-foreground">
           Your account does not have access to this area.
         </p>
-        <Link
-          href="/account"
-          className={buttonVariants({ variant: "outline" })}
-        >
-          Back to your dashboard
+        <Link href="/" className={buttonVariants({ variant: "outline" })}>
+          Back to the app
         </Link>
       </div>
     );

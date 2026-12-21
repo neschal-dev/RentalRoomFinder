@@ -8,16 +8,11 @@ import {
   ArrowLeft,
   Building2,
   Flag,
-  ShieldCheck,
   Users,
   LayoutDashboard,
-  MessageCircle,
-  PlusCircle,
   Search,
 } from "lucide-react";
 import { AccountMenu } from "@/components/dashboard/account-menu";
-import { useUnread } from "@/components/chat/use-unread";
-import { useMe } from "@/components/use-me";
 import { Logo } from "@/components/logo";
 import {
   Sidebar,
@@ -27,45 +22,12 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { DEMO } from "@/lib/demo";
-import { cn } from "@/lib/utils";
-
-// Each line of the sidebar. `isActive` decides which one is highlighted for the current URL.
-const NAV = [
-  {
-    href: "/account",
-    label: "Overview",
-    icon: LayoutDashboard,
-    isActive: (path: string) => path === "/account",
-  },
-  {
-    href: "/account/listings",
-    label: "My listings",
-    icon: Building2,
-    // Also lights up on the edit page of a listing, but not on "Post a place".
-    isActive: (path: string) =>
-      path.startsWith("/account/listings") &&
-      !path.startsWith("/account/listings/new"),
-  },
-  {
-    href: "/account/messages",
-    label: "Messages",
-    icon: MessageCircle,
-    isActive: (path: string) => path.startsWith("/account/messages"),
-  },
-  {
-    href: "/account/listings/new",
-    label: "Post a place",
-    icon: PlusCircle,
-    isActive: (path: string) => path.startsWith("/account/listings/new"),
-  },
-];
 
 // The sidebar of the admin area (only reachable by admins).
 const ADMIN_NAV = [
@@ -101,30 +63,10 @@ const ADMIN_NAV = [
   },
 ];
 
-// The dashboard frame, built on shadcn's Sidebar: a fixed sidebar on wide screens
+// The frame of the admin area, built on shadcn's Sidebar: a fixed sidebar on wide screens
 // and a slide-in menu on phones (the trigger in the top bar opens it).
 export function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const unread = useUnread();
-  const me = useMe();
-  const inAdmin = pathname.startsWith("/admin");
-  // Admins get one extra line. Everyone else never sees it.
-  const nav = inAdmin
-    ? ADMIN_NAV
-    : me?.role === "admin"
-      ? [
-          ...NAV,
-          {
-            href: "/admin",
-            label: "Admin",
-            icon: ShieldCheck,
-            isActive: () => false,
-          },
-        ]
-      : NAV;
-  // An open conversation fills the whole area, like Messenger, with no page padding around it.
-  const fullBleed = /^\/account\/messages\/[^/]+/.test(pathname);
-
   return (
     <SidebarProvider>
       {/* collapsible="icon": the button in the top bar (or Ctrl+B) shrinks the sidebar to
@@ -135,20 +77,18 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             href="/"
             className="group-data-[collapsible=icon]:[&>span]:hidden"
           />
-          {inAdmin && (
-            <Link
-              href="/account"
-              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:hidden"
-            >
-              <ArrowLeft className="size-3.5" /> Back to your dashboard
-            </Link>
-          )}
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:hidden"
+          >
+            <ArrowLeft className="size-3.5" /> Back to the app
+          </Link>
         </SidebarHeader>
 
         <SidebarContent>
           <SidebarGroup>
             <SidebarMenu>
-              {nav.map(({ href, label, icon: Icon, isActive }) => (
+              {ADMIN_NAV.map(({ href, label, icon: Icon, isActive }) => (
                 <SidebarMenuItem key={href}>
                   <SidebarMenuButton
                     isActive={isActive(pathname)}
@@ -159,11 +99,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                     <Icon />
                     <span>{label}</span>
                   </SidebarMenuButton>
-                  {href === "/account/messages" && unread > 0 && (
-                    <SidebarMenuBadge className="bg-danger text-white">
-                      {unread}
-                    </SidebarMenuBadge>
-                  )}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
@@ -192,7 +127,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className={cn(fullBleed && "h-dvh")}>
+      <SidebarInset className="min-w-0">
         {/* The top bar holds the button that collapses the sidebar (and opens the menu on
             phones). The logo shows here only on phones, where the sidebar is hidden. */}
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:h-12">
@@ -200,13 +135,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <Logo href="/" className="md:hidden" />
         </header>
 
-        <main
-          className={
-            fullBleed
-              ? "flex min-h-0 flex-1 flex-col"
-              : "mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8"
-          }
-        >
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8">
           {children}
         </main>
       </SidebarInset>
