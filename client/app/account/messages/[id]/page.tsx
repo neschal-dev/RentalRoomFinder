@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation";
@@ -161,6 +162,8 @@ export default function ThreadPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
       <header className="flex items-center gap-3 border-b border-border px-3 py-3 sm:px-5">
+        {/* Phones only: opens the sidebar menu. */}
+        <SidebarTrigger className="size-9 md:hidden" />
         <Link
           href="/account/messages"
           aria-label="Back to messages"

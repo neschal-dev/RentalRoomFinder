@@ -78,7 +78,7 @@ export function ListingCardView({
               ? "Travel time unavailable"
               : listing.travelMinutes === 0
                 ? "At your destination"
-                : `${listing.travelMinutes} min to your destination`}
+                : `About ${listing.travelMinutes} min by road`}
           </p>
         )}
         <p className="pt-1">

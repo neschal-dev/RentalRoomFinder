@@ -18,7 +18,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background">
       <div className="mx-auto grid w-full max-w-[100rem] grid-cols-[1fr_auto] items-stretch gap-x-4 px-3 sm:px-6 md:h-20 md:grid-cols-[1fr_auto_1fr]">
         <div className="flex items-center gap-2 py-3 md:py-0">
-          <SidebarTrigger className="size-9" />
+          <SidebarTrigger className="size-9 md:hidden" />
           {/* On wide screens the logo lives at the top of the sidebar. */}
           <Logo className="md:hidden" />
         </div>

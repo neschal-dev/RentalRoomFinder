@@ -73,10 +73,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           a thin strip of icons, and opens it again. */}
       <Sidebar collapsible="icon">
         <SidebarHeader className="gap-3 p-4 group-data-[collapsible=icon]:p-2">
-          <Logo
-            href="/"
-            className="group-data-[collapsible=icon]:[&>span]:hidden"
-          />
+          <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col">
+            <Logo
+              href="/"
+              className="group-data-[collapsible=icon]:[&>span]:hidden"
+            />
+            <SidebarTrigger className="size-8" />
+          </div>
           <Link
             href="/"
             className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:hidden"
@@ -130,7 +133,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <SidebarInset className="min-w-0">
         {/* The top bar holds the button that collapses the sidebar (and opens the menu on
             phones). The logo shows here only on phones, where the sidebar is hidden. */}
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:h-12">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:hidden">
           <SidebarTrigger className="size-9" />
           <Logo href="/" className="md:hidden" />
         </header>

@@ -34,6 +34,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarProvider,
+  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useMe } from "@/components/use-me";
@@ -87,11 +88,12 @@ export function AppShell({
 function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="p-4 group-data-[collapsible=icon]:p-2">
+      <SidebarHeader className="flex-row items-center justify-between p-4 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:p-2">
         <Logo
           href="/"
           className="group-data-[collapsible=icon]:[&>span]:hidden"
         />
+        <SidebarTrigger className="size-8" />
       </SidebarHeader>
 
       <SidebarContent>
