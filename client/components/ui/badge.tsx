@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 // A small label such as "Live" or "Waiting for payment".
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
+  "inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-medium",
   {
     variants: {
       tone: {

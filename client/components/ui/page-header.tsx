@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
-// Title row at the top of a page, with an optional button on the right.
+// The title bar at the top of a signed-in page: full width, with a line under it, and an
+// optional button on the right. The negative margins cancel the page's own padding, so the
+// line runs from the sidebar to the edge of the screen.
 export function PageHeader({
   title,
   description,
@@ -11,15 +13,11 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-      <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-          {title}
-        </h1>
+    <div className="-mx-4 -mt-4 mb-4 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:-mx-5 sm:px-5">
+      <div className="min-w-0">
+        <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
         {description && (
-          <p className="mt-1 max-w-prose text-muted-foreground">
-            {description}
-          </p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         )}
       </div>
       {action}

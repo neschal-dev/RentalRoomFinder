@@ -321,7 +321,7 @@ export function ListingForm({ existing }: { existing?: MyListing }) {
   return (
     <form
       onSubmit={submit}
-      className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]"
+      className="grid max-w-5xl gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]"
     >
       <div ref={top} className="min-w-0 scroll-mt-24">
         {/* Progress: one bar per step. Steps already opened can be clicked to go back. */}
@@ -336,7 +336,7 @@ export function ListingForm({ existing }: { existing?: MyListing }) {
                   aria-current={i === step ? "step" : undefined}
                   aria-label={`Step ${i + 1}: ${s.title}`}
                   className={cn(
-                    "h-1.5 w-full rounded-full transition-colors",
+                    "h-1 w-full rounded-sm transition-colors",
                     i <= step
                       ? "bg-primary"
                       : i <= reached
@@ -656,7 +656,7 @@ export function ListingForm({ existing }: { existing?: MyListing }) {
                                 : [...d.facilityIds, f.id],
                             )
                           }
-                          className="h-10 gap-2 rounded-full px-4 data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground"
+                          className="h-9 gap-2 rounded-md px-3.5 data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground"
                         >
                           {on && <Check />}
                           {f.name}
@@ -824,7 +824,7 @@ function QuickDate({ label, onClick }: { label: string; onClick: () => void }) {
       variant="outline"
       size="sm"
       onClick={onClick}
-      className="h-8 rounded-full px-3 text-xs"
+      className="h-8 rounded-md px-3 text-xs"
     >
       {label}
     </Button>

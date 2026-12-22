@@ -1,7 +1,16 @@
 "use client";
 
 import { useAdminGet } from "@/components/admin/use-admin";
+import { EmptyRow, TableFrame } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { ACTION_LABELS, type ActivityRow } from "@/lib/admin";
 import { shortTime } from "@/lib/chat";
 
@@ -40,30 +49,37 @@ export default function ActivityPage() {
       />
       {error && <p className="text-danger">{error}</p>}
       {!data && !error && <p className="text-muted-foreground">Loading…</p>}
-      {data?.length === 0 && (
-        <p className="py-10 text-center text-muted-foreground">Nothing yet.</p>
+      {data?.length === 0 && <EmptyRow>Nothing yet.</EmptyRow>}
+      {data && data.length > 0 && (
+        <TableFrame>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>When</TableHead>
+                <TableHead>What happened</TableHead>
+                <TableHead>By</TableHead>
+                <TableHead>Reason given</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.map((a) => (
+                <TableRow key={a.id}>
+                  <TableCell className="tabular text-muted-foreground">
+                    {shortTime(a.createdAt)}
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    {ACTION_LABELS[a.action] ?? a.action}
+                  </TableCell>
+                  <TableCell>{a.admin}</TableCell>
+                  <TableCell className="w-full min-w-48 whitespace-normal text-muted-foreground">
+                    {a.reason ?? "—"}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableFrame>
       )}
-      <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-        {data?.map((a) => (
-          <li
-            key={a.id}
-            className="flex items-start justify-between gap-4 px-4 py-3"
-          >
-            <div className="min-w-0">
-              <p className="text-sm font-semibold">
-                {ACTION_LABELS[a.action] ?? a.action}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                by {a.admin}
-                {a.reason && ` · ${a.reason}`}
-              </p>
-            </div>
-            <span className="shrink-0 text-xs text-muted-foreground">
-              {shortTime(a.createdAt)}
-            </span>
-          </li>
-        ))}
-      </ul>
     </>
   );
 }

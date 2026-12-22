@@ -10,7 +10,6 @@ import {
   Flag,
   Users,
   LayoutDashboard,
-  Search,
 } from "lucide-react";
 import { AccountMenu } from "@/components/dashboard/account-menu";
 import { Logo } from "@/components/logo";
@@ -114,18 +113,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               Demo mode: you are looking at sample listings. Nothing is saved.
             </p>
           )}
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                render={<Link href="/listings" />}
-                tooltip="Find a place"
-                className="h-10 border border-sidebar-border bg-background"
-              >
-                <Search />
-                <span>Find a place</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
           <AccountMenu />
         </SidebarFooter>
       </Sidebar>
@@ -138,9 +125,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <Logo href="/" className="md:hidden" />
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8">
-          {children}
-        </main>
+        <main className="w-full flex-1 px-4 py-4 sm:px-5">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

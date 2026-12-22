@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { EyeOff, RotateCcw, Trash2 } from "lucide-react";
 import { ReasonDialog } from "@/components/admin/reason-dialog";
 import { runAdmin, useAdminGet } from "@/components/admin/use-admin";
-import { Badge } from "@/components/ui/badge";
+import { Status, TableFrame, EmptyRow } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/controls";
 import {
@@ -20,6 +21,7 @@ import { AdminPagination } from "@/components/admin/admin-pagination";
 import { PageHeader } from "@/components/ui/page-header";
 import type { AdminListing, Paged } from "@/lib/admin";
 import { formatPrice, STATUS_LABELS } from "@/lib/listings";
+import { cn } from "@/lib/utils";
 
 const DEMO_LISTINGS: Paged<AdminListing> = {
   items: [
@@ -77,7 +79,7 @@ function ListingsBody() {
         title="Listings"
         description="Every listing on the site. Hide or remove anything that does not belong."
       />
-      <div className="mb-4">
+      <div className="mb-3">
         <ChoiceChips
           label="Status"
           value={status}
@@ -96,27 +98,40 @@ function ListingsBody() {
       </div>
       {error && <p className="text-danger">{error}</p>}
       {!data && !error && <p className="text-muted-foreground">Loading…</p>}
-      <div className="rounded-2xl border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Listing</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data?.items.map((l) => (
-              <TableRow key={l.id}>
-                <TableCell className="max-w-72 whitespace-normal">
-                  <p className="truncate text-sm font-semibold">{l.title}</p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {l.owner} · {l.area}, {l.city} · {formatPrice(l.rentPrice)}
-                  </p>
-                </TableCell>
-                <TableCell className="whitespace-normal">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge
+      {data?.items.length === 0 && <EmptyRow>No listings here.</EmptyRow>}
+      {data && data.items.length > 0 && (
+        <TableFrame>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Listing</TableHead>
+                <TableHead>Owner</TableHead>
+                <TableHead className="text-right">Rent</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Reports</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.items.map((l) => (
+                <TableRow key={l.id}>
+                  <TableCell className="w-full max-w-0 min-w-56">
+                    <Link
+                      href={`/listings/${l.id}`}
+                      className="block truncate font-medium hover:underline"
+                    >
+                      {l.title}
+                    </Link>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {l.area}, {l.city}
+                    </p>
+                  </TableCell>
+                  <TableCell>{l.owner}</TableCell>
+                  <TableCell className="tabular text-right">
+                    {formatPrice(l.rentPrice)}
+                  </TableCell>
+                  <TableCell>
+                    <Status
                       tone={
                         l.status === "active"
                           ? "success"
@@ -126,60 +141,70 @@ function ListingsBody() {
                       }
                     >
                       {STATUS_LABELS[l.status]}
-                    </Badge>
-                    {l.reports > 0 && (
-                      <Badge tone="warning">{l.reports} reports</Badge>
+                    </Status>
+                    {l.hiddenReason && (
+                      <p className="max-w-56 min-w-40 text-xs whitespace-normal text-muted-foreground">
+                        {l.hiddenReason}
+                      </p>
                     )}
-                  </div>
-                  {l.hiddenReason && (
-                    <p className="mt-1 max-w-56 text-xs text-muted-foreground">
-                      {l.hiddenReason}
-                    </p>
-                  )}
-                </TableCell>
-                <TableCell>
-                  <div className="flex justify-end gap-1.5">
-                    {l.status === "active" && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setPending({ id: l.id, kind: "hide" })}
-                      >
-                        <EyeOff /> Hide
-                      </Button>
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      "tabular text-right",
+                      l.reports > 0
+                        ? "font-semibold text-warning"
+                        : "text-muted-foreground",
                     )}
-                    {(l.status === "hidden" || l.status === "removed") && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={async () => {
-                          await runAdmin(
-                            api,
-                            `/admin/listings/${l.id}/restore`,
-                            {},
-                            reload,
-                          );
-                        }}
-                      >
-                        <RotateCcw /> Restore
-                      </Button>
-                    )}
-                    {l.status !== "removed" && (
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => setPending({ id: l.id, kind: "remove" })}
-                      >
-                        <Trash2 /> Remove
-                      </Button>
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                  >
+                    {l.reports}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-1">
+                      {l.status === "active" && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setPending({ id: l.id, kind: "hide" })}
+                        >
+                          <EyeOff /> Hide
+                        </Button>
+                      )}
+                      {(l.status === "hidden" || l.status === "removed") && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={async () => {
+                            await runAdmin(
+                              api,
+                              `/admin/listings/${l.id}/restore`,
+                              {},
+                              reload,
+                            );
+                          }}
+                        >
+                          <RotateCcw /> Restore
+                        </Button>
+                      )}
+                      {l.status !== "removed" && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() =>
+                            setPending({ id: l.id, kind: "remove" })
+                          }
+                        >
+                          <Trash2 /> Remove
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableFrame>
+      )}
       {data && (
         <AdminPagination
           page={data.page}

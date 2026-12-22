@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ImageOff, MapPin, Pencil, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Eye, ImageOff, Pencil, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Status } from "@/components/ui/data-table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { RenewButton } from "@/components/dashboard/renew-button";
 import {
   STATUS_LABELS,
@@ -23,118 +23,121 @@ const STATUS_TONE: Record<
   removed: "neutral",
 };
 
-// One listing in the owner's dashboard. Pass `onDelete` to show the Delete button.
+// The one thing an owner wants to know about the dates: how long it stays up, or when it ended.
+function dateLine(listing: MyListing) {
+  if (!listing.expiresAt) return null;
+  if (listing.status === "active")
+    return `Until ${formatDate(listing.expiresAt)}`;
+  if (listing.status === "expired")
+    return `Ended ${formatDate(listing.expiresAt)}`;
+  return null;
+}
+
+// One row of the "My listings" table. On a phone the rent and status columns are hidden and
+// their text moves under the title, so nothing needs sideways scrolling.
 export function MyListingRow({
   listing,
   onDelete,
   onRenew,
 }: {
   listing: MyListing;
-  onDelete?: (id: string) => void;
-  // Pass this to show "Renew" on an ended listing. It must throw if the server refuses.
-  onRenew?: (id: string) => Promise<void>;
+  onDelete: (id: string) => void;
+  // It must throw if the server refuses.
+  onRenew: (id: string) => Promise<void>;
 }) {
   const cover = listing.media.find((m) => m.mediaType === "image");
+  const ended =
+    listing.status === "expired" || listing.status === "pending_payment";
+  const reason =
+    listing.status === "hidden" || listing.status === "removed"
+      ? listing.hiddenReason
+      : null;
+  const until = dateLine(listing);
+
+  // Shown in their own column on wide screens, and under the text on a phone.
+  const actions = (
+    <>
+      {ended && (
+        <RenewButton
+          label="Renew 30 days"
+          onRenew={() => onRenew(listing.id)}
+        />
+      )}
+      {listing.status === "active" && (
+        <Link
+          href={`/listings/${listing.id}`}
+          aria-label={`View ${listing.title}`}
+          title="View"
+          className={buttonVariants({ variant: "ghost", size: "icon" })}
+        >
+          <Eye />
+        </Link>
+      )}
+      <Link
+        href={`/account/listings/${listing.id}/edit`}
+        aria-label={`Edit ${listing.title}`}
+        title="Edit"
+        className={buttonVariants({ variant: "ghost", size: "icon" })}
+      >
+        <Pencil />
+      </Link>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={`Delete ${listing.title}`}
+        title="Delete"
+        className="text-muted-foreground hover:text-destructive"
+        onClick={() => onDelete(listing.id)}
+      >
+        <Trash2 />
+      </Button>
+    </>
+  );
 
   return (
-    <Card className="flex flex-col gap-4 p-3 sm:flex-row sm:flex-wrap sm:items-center">
-      <div className="h-32 w-full shrink-0 overflow-hidden rounded-lg bg-muted sm:h-20 sm:w-28">
-        {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={cover.url}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover"
-          />
-        ) : (
-          <div className="flex size-full items-center justify-center text-muted-foreground">
-            <ImageOff className="size-6" aria-hidden="true" />
+    <TableRow>
+      <TableCell className="w-full max-w-0 whitespace-normal">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground">
+            {cover ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={cover.url}
+                alt=""
+                loading="lazy"
+                className="size-full object-cover"
+              />
+            ) : (
+              <ImageOff className="size-4" aria-hidden="true" />
+            )}
           </div>
-        )}
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="truncate font-medium">{listing.title}</p>
-          <Badge tone={STATUS_TONE[listing.status]}>
-            {STATUS_LABELS[listing.status]}
-          </Badge>
-        </div>
-        {(listing.status === "hidden" || listing.status === "removed") &&
-          listing.hiddenReason && (
-            <p className="mt-2 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
-              {listing.status === "hidden" ? "Hidden" : "Removed"}:{" "}
-              {listing.hiddenReason}
+          <div className="min-w-0">
+            <p className="truncate font-medium">{listing.title}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {listing.area}, {listing.city}
             </p>
-          )}
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-          <MapPin className="size-4 shrink-0" aria-hidden="true" />
-          <span className="truncate">
-            {listing.area}, {listing.city}
-          </span>
-        </p>
-        <p className="mt-1 text-sm">
-          <span className="font-semibold">
-            {formatPrice(listing.rentPrice)}
-          </span>
-          <span className="text-muted-foreground"> a month</span>
-          {listing.expiresAt && listing.status === "active" && (
-            <span className="text-muted-foreground">
-              {" "}
-              · Live until {formatDate(listing.expiresAt)}
-            </span>
-          )}
-          {listing.status === "expired" && listing.expiresAt && (
-            <span className="text-muted-foreground">
-              {" "}
-              · Ended {formatDate(listing.expiresAt)}
-            </span>
-          )}
-        </p>
-      </div>
-
-      <div className="flex shrink-0 gap-2">
-        {listing.status === "active" && (
-          <Link
-            href={`/listings/${listing.id}`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            View
-          </Link>
-        )}
-        <Link
-          href={`/account/listings/${listing.id}/edit`}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          <Pencil /> Edit
-        </Link>
-        {onDelete && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => onDelete(listing.id)}
-          >
-            <Trash2 /> Delete
-          </Button>
-        )}
-      </div>
-
-      {/* Renewing is free and belongs to the owner's dashboard. */}
-      {onRenew &&
-        (listing.status === "expired" ||
-          listing.status === "pending_payment") && (
-          <div className="flex w-full justify-end border-t border-border pt-3 sm:basis-full">
-            <RenewButton
-              label={
-                listing.status === "expired"
-                  ? "Renew for 30 days"
-                  : "Publish for 30 days"
-              }
-              onRenew={() => onRenew(listing.id)}
-            />
+            <p className="text-xs text-muted-foreground md:hidden">
+              {formatPrice(listing.rentPrice)} · {STATUS_LABELS[listing.status]}
+            </p>
+            {reason && <p className="mt-1 text-xs text-danger">{reason}</p>}
+            <div className="mt-2 flex items-center gap-1 md:hidden">
+              {actions}
+            </div>
           </div>
-        )}
-    </Card>
+        </div>
+      </TableCell>
+      <TableCell className="tabular hidden md:table-cell">
+        {formatPrice(listing.rentPrice)}
+      </TableCell>
+      <TableCell className="hidden md:table-cell">
+        <Status tone={STATUS_TONE[listing.status]}>
+          {STATUS_LABELS[listing.status]}
+        </Status>
+        {until && <p className="text-xs text-muted-foreground">{until}</p>}
+      </TableCell>
+      <TableCell className="hidden md:table-cell">
+        <div className="flex items-center justify-end gap-1">{actions}</div>
+      </TableCell>
+    </TableRow>
   );
 }

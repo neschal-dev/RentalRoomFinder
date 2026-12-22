@@ -1,9 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useAdminGet } from "@/components/admin/use-admin";
 import { PageHeader } from "@/components/ui/page-header";
-import type { Overview } from "@/lib/admin";
+import {
+  ACTION_LABELS,
+  type ActivityRow,
+  type Overview,
+  type ReportRow,
+} from "@/lib/admin";
+import { shortTime } from "@/lib/chat";
 import { cn } from "@/lib/utils";
 
 const DEMO_OVERVIEW: Overview = {
@@ -14,13 +21,30 @@ const DEMO_OVERVIEW: Overview = {
   reportedListings: 3,
 };
 
+const DEMO_RECENT_REPORTS = [
+  { listing: { id: "d1", title: "Luxury room, Thamel" }, count: 3 },
+] as ReportRow[];
+const DEMO_RECENT_ACTIVITY = [
+  { id: "1", action: "hide_listing", createdAt: new Date(0).toISOString() },
+] as ActivityRow[];
+
+// The first admin page answers two questions: is something waiting for me, and what was done
+// lately. The numbers sit in one thin strip above the two lists.
 export default function AdminOverviewPage() {
   const { data, error } = useAdminGet<Overview>(
     "/admin/overview",
     DEMO_OVERVIEW,
   );
+  const reports = useAdminGet<ReportRow[]>(
+    "/admin/reports",
+    DEMO_RECENT_REPORTS,
+  );
+  const activity = useAdminGet<ActivityRow[]>(
+    "/admin/activity",
+    DEMO_RECENT_ACTIVITY,
+  );
 
-  const tiles = data && [
+  const numbers = data && [
     {
       label: "Need your review",
       value: data.reportedListings,
@@ -30,7 +54,7 @@ export default function AdminOverviewPage() {
     {
       label: "Live listings",
       value: data.activeListings,
-      href: "/admin/listings",
+      href: "/admin/listings?status=active",
     },
     {
       label: "Hidden listings",
@@ -48,30 +72,96 @@ export default function AdminOverviewPage() {
   return (
     <>
       <PageHeader
-        title="Admin"
+        title="Overview"
         description="Keep the listings and the people on FindMeAPlace trustworthy."
       />
       {error && <p className="text-danger">{error}</p>}
       {!data && !error && <p className="text-muted-foreground">Loading…</p>}
-      {tiles && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {tiles.map((t) => (
+      {numbers && (
+        // The 1px gap over a border-coloured background draws the dividing lines.
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border md:grid-cols-5">
+          {numbers.map((n) => (
             <Link
-              key={t.label}
-              href={t.href}
-              className={cn(
-                "rounded-2xl border p-5 hover:bg-muted",
-                t.alert
-                  ? "border-danger/40 bg-danger-soft"
-                  : "border-border bg-card",
-              )}
+              key={n.label}
+              href={n.href}
+              className="bg-background px-4 py-3 hover:bg-muted max-md:last:col-span-2"
             >
-              <p className="tabular text-3xl font-bold">{t.value}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{t.label}</p>
+              <p className="text-xs text-muted-foreground">{n.label}</p>
+              <p
+                className={cn(
+                  "tabular text-2xl font-semibold",
+                  n.alert && "text-danger",
+                )}
+              >
+                {n.value}
+              </p>
             </Link>
           ))}
         </div>
       )}
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Panel title="Waiting for review" href="/admin/reports">
+          {reports.data?.length === 0 && <Quiet>Nothing to review.</Quiet>}
+          {reports.data?.slice(0, 6).map((r) => (
+            <Line
+              key={r.listing.id}
+              main={r.listing.title}
+              side={`${r.count} ${r.count === 1 ? "report" : "reports"}`}
+            />
+          ))}
+        </Panel>
+        <Panel title="Recent activity" href="/admin/activity">
+          {activity.data?.length === 0 && <Quiet>Nothing yet.</Quiet>}
+          {activity.data?.slice(0, 6).map((a) => (
+            <Line
+              key={a.id}
+              main={ACTION_LABELS[a.action] ?? a.action}
+              side={shortTime(a.createdAt)}
+            />
+          ))}
+        </Panel>
+      </div>
     </>
+  );
+}
+
+function Panel({
+  title,
+  href,
+  children,
+}: {
+  title: string;
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-md border">
+      <header className="flex items-center justify-between border-b bg-muted/50 px-3 py-2">
+        <h2 className="text-sm font-medium">{title}</h2>
+        <Link
+          href={href}
+          className="text-xs text-muted-foreground hover:text-foreground"
+        >
+          View all
+        </Link>
+      </header>
+      <ul className="divide-y">{children}</ul>
+    </section>
+  );
+}
+
+function Line({ main, side }: { main: string; side: string }) {
+  return (
+    <li className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
+      <span className="truncate">{main}</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{side}</span>
+    </li>
+  );
+}
+
+function Quiet({ children }: { children: ReactNode }) {
+  return (
+    <li className="px-3 py-6 text-sm text-muted-foreground">{children}</li>
   );
 }

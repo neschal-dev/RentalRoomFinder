@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation";
@@ -57,6 +56,10 @@ const DEMO_THREAD: Thread = {
 // (only the ones after the last message it has), so a reply shows up without a refresh.
 export default function ThreadPage() {
   const { id } = useParams<{ id: string }>();
+  return <ThreadView key={id} id={id} />;
+}
+
+function ThreadView({ id }: { id: string }) {
   const { isLoaded, getToken } = useAuth();
   const api = useMemo(() => createApi(getToken), [getToken]);
 
@@ -149,7 +152,7 @@ export default function ThreadPage() {
 
   if (error && !thread) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 p-4">
         <p className="text-danger">{error}</p>
         <Link href="/account/messages" className="underline">
           Back to messages
@@ -157,24 +160,23 @@ export default function ThreadPage() {
       </div>
     );
   }
-  if (!thread) return <p className="text-muted-foreground">Loading…</p>;
+  if (!thread) return <p className="p-4 text-muted-foreground">Loading…</p>;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
-      <header className="flex items-center gap-3 border-b border-border px-3 py-3 sm:px-5">
-        {/* Phones only: opens the sidebar menu. */}
-        <SidebarTrigger className="size-9 md:hidden" />
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b px-3 sm:px-4">
+        {/* Phones only: back to the list, which is beside the chat on wide screens. */}
         <Link
           href="/account/messages"
           aria-label="Back to messages"
-          className="flex size-9 items-center justify-center rounded-full hover:bg-muted"
+          className="flex size-9 items-center justify-center rounded-md hover:bg-muted md:hidden"
         >
           <ChevronLeft className="size-5" />
         </Link>
         <Avatar
           name={thread.other.name}
           imageUrl={thread.other.imageUrl}
-          className="size-11"
+          className="size-10"
         />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold">{thread.other.name}</p>
@@ -193,9 +195,9 @@ export default function ThreadPage() {
         {thread.listing && (
           <Link
             href={`/listings/${thread.listing.id}`}
-            className="mx-auto mb-4 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-border bg-card p-2.5 hover:bg-muted"
+            className="mx-auto mb-4 flex w-full max-w-sm items-center gap-3 rounded-lg border border-border bg-card p-2 hover:bg-muted"
           >
-            <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted">
+            <span className="relative size-16 shrink-0 overflow-hidden rounded-md bg-muted">
               {thread.listing.coverUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -229,10 +231,8 @@ export default function ThreadPage() {
           >
             <div
               className={cn(
-                "max-w-[80%] rounded-2xl px-3.5 py-2 text-sm",
-                m.fromYou
-                  ? "rounded-br-md bg-primary text-primary-foreground"
-                  : "rounded-bl-md bg-muted",
+                "max-w-[75%] rounded-lg px-3 py-1.5 text-sm lg:max-w-[60%]",
+                m.fromYou ? "bg-primary text-primary-foreground" : "bg-muted",
               )}
             >
               <p className="whitespace-pre-wrap break-words">{m.body}</p>
@@ -274,7 +274,7 @@ export default function ThreadPage() {
             }}
             placeholder="Write a message"
             aria-label="Write a message"
-            className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl px-4 py-2.5"
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-md px-3 py-2.5"
           />
           <Button
             type="button"
@@ -282,7 +282,7 @@ export default function ThreadPage() {
             onClick={send}
             disabled={sending || text.trim().length === 0}
             aria-label="Send"
-            className="size-11 rounded-full"
+            className="size-11 rounded-md"
           >
             <SendHorizontal />
           </Button>

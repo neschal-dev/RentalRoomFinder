@@ -6,7 +6,7 @@ import { Ban, RotateCcw } from "lucide-react";
 import { ReasonDialog } from "@/components/admin/reason-dialog";
 import { runAdmin, useAdminGet } from "@/components/admin/use-admin";
 import { Avatar } from "@/components/chat/avatar";
-import { Badge } from "@/components/ui/badge";
+import { Status, TableFrame, EmptyRow } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/controls";
 import {
@@ -80,7 +80,7 @@ function UsersBody() {
         title="Users"
         description="A suspended person cannot post, edit or message, and their live listings are hidden. You can lift it any time."
       />
-      <div className="mb-4">
+      <div className="mb-3">
         <ChoiceChips
           label="Show"
           value={filter}
@@ -96,88 +96,92 @@ function UsersBody() {
       </div>
       {error && <p className="text-danger">{error}</p>}
       {!data && !error && <p className="text-muted-foreground">Loading…</p>}
-      {data?.items.length === 0 && (
-        <p className="py-10 text-center text-muted-foreground">No one here.</p>
-      )}
-      <div className="rounded-2xl border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Person</TableHead>
-              <TableHead>Listings</TableHead>
-              <TableHead>Joined</TableHead>
-              <TableHead className="text-right">Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data?.items.map((u) => (
-              <TableRow key={u.id}>
-                <TableCell className="whitespace-normal">
-                  <div className="flex items-center gap-3">
-                    <Avatar
-                      name={u.name}
-                      imageUrl={u.imageUrl}
-                      className="size-10"
-                    />
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="truncate text-sm font-semibold">
-                          {u.name}
-                        </p>
-                        {u.role === "admin" && (
-                          <Badge tone="solid">Admin</Badge>
-                        )}
-                        {u.banned && <Badge tone="danger">Suspended</Badge>}
-                      </div>
-                      {u.banReason && (
-                        <p className="max-w-64 text-xs text-muted-foreground">
-                          {u.banReason}
-                        </p>
+      {data?.items.length === 0 && <EmptyRow>No one here.</EmptyRow>}
+      {data && data.items.length > 0 && (
+        <TableFrame>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Person</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Listings</TableHead>
+                <TableHead>Joined</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.items.map((u) => (
+                <TableRow key={u.id}>
+                  <TableCell className="w-full">
+                    <div className="flex items-center gap-2.5">
+                      <Avatar
+                        name={u.name}
+                        imageUrl={u.imageUrl}
+                        className="size-8 text-xs"
+                      />
+                      <span className="font-medium">{u.name}</span>
+                      {u.role === "admin" && (
+                        <span className="text-xs text-muted-foreground">
+                          Admin
+                        </span>
                       )}
                     </div>
-                  </div>
-                </TableCell>
-                <TableCell className="tabular">{u.listings}</TableCell>
-                <TableCell className="text-muted-foreground">
-                  {new Date(u.joinedAt).toLocaleDateString("en-GB", {
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </TableCell>
-                <TableCell>
-                  <div className="flex justify-end">
-                    {u.role !== "admin" &&
-                      (u.banned ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={async () => {
-                            await runAdmin(
-                              api,
-                              `/admin/users/${u.id}/unban`,
-                              {},
-                              reload,
-                            );
-                          }}
-                        >
-                          <RotateCcw /> Lift suspension
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => setTarget(u)}
-                        >
-                          <Ban /> Suspend
-                        </Button>
-                      ))}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                  </TableCell>
+                  <TableCell>
+                    <Status tone={u.banned ? "danger" : "success"}>
+                      {u.banned ? "Suspended" : "Active"}
+                    </Status>
+                    {u.banReason && (
+                      <p className="max-w-64 min-w-40 text-xs whitespace-normal text-muted-foreground">
+                        {u.banReason}
+                      </p>
+                    )}
+                  </TableCell>
+                  <TableCell className="tabular text-right">
+                    {u.listings}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {new Date(u.joinedAt).toLocaleDateString("en-GB", {
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex justify-end">
+                      {u.role !== "admin" &&
+                        (u.banned ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={async () => {
+                              await runAdmin(
+                                api,
+                                `/admin/users/${u.id}/unban`,
+                                {},
+                                reload,
+                              );
+                            }}
+                          >
+                            <RotateCcw /> Lift suspension
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => setTarget(u)}
+                          >
+                            <Ban /> Suspend
+                          </Button>
+                        ))}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableFrame>
+      )}
       {data && (
         <AdminPagination
           page={data.page}

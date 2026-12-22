@@ -56,6 +56,11 @@ export function AppShell({
 }) {
   const [open, setOpen] = useState(defaultOpen);
 
+  // Messages puts its own list of people next to the sidebar, so there the sidebar starts
+  // as a strip of icons. Opening it there is not remembered.
+  const [onMessages, setOnMessages] = useState(false);
+  const [openOnMessages, setOpenOnMessages] = useState(false);
+
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(REMEMBER);
@@ -69,8 +74,12 @@ export function AppShell({
 
   return (
     <SidebarProvider
-      open={open}
+      open={onMessages ? openOnMessages : open}
       onOpenChange={(next) => {
+        if (onMessages) {
+          setOpenOnMessages(next);
+          return;
+        }
         setOpen(next);
         try {
           sessionStorage.setItem(REMEMBER, next ? "1" : "0");
@@ -79,10 +88,22 @@ export function AppShell({
         }
       }}
     >
+      <Suspense>
+        <WatchPath onMessages={setOnMessages} />
+      </Suspense>
       <AppSidebar />
       <SidebarInset className="min-w-0">{children}</SidebarInset>
     </SidebarProvider>
   );
+}
+
+// Reading the address needs its own Suspense boundary, so it sits in a part of its own.
+function WatchPath({ onMessages }: { onMessages: (yes: boolean) => void }) {
+  const pathname = usePathname();
+  useEffect(() => {
+    onMessages(pathname.startsWith("/account/messages"));
+  }, [pathname, onMessages]);
+  return null;
 }
 
 function AppSidebar() {
@@ -192,13 +213,18 @@ function MessagesMenu({
   const router = useRouter();
   const { state, isMobile } = useSidebar();
   const [open, setOpen] = useState(pathname.startsWith("/account/messages"));
-  const { rows } = useInbox(open);
   const rail = state === "collapsed" && !isMobile;
+  // The strip of icons has no room for the list, so there is nothing to load for it.
+  const { rows } = useInbox(open && !rail);
 
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        isActive={pathname === "/account/messages"}
+        isActive={
+          rail
+            ? pathname.startsWith("/account/messages")
+            : pathname === "/account/messages"
+        }
         tooltip="Messages"
         className="h-10"
         aria-expanded={open}
@@ -207,6 +233,9 @@ function MessagesMenu({
         }
       >
         <MessageCircle />
+        {rail && unread > 0 && (
+          <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-danger" />
+        )}
         <span>Messages</span>
         <ChevronRight
           className={cn(

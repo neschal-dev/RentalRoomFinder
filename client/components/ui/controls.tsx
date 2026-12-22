@@ -50,7 +50,7 @@ export function ChoiceChips({
         <ToggleGroupItem
           key={o.value}
           value={`v:${o.value}`}
-          className="h-10 gap-2 rounded-full px-4 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground [&_svg]:size-4"
+          className="h-9 gap-2 rounded-md px-3.5 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground [&_svg]:size-4"
         >
           {o.icon}
           {o.label}
@@ -84,7 +84,7 @@ export function Stepper({
         type="button"
         variant="outline"
         size="icon-lg"
-        className="size-10 rounded-full"
+        className="size-10 rounded-md"
         aria-label={`Fewer ${label}`}
         disabled={value <= min}
         onClick={() => onChange(value - 1)}
@@ -101,7 +101,7 @@ export function Stepper({
         type="button"
         variant="outline"
         size="icon-lg"
-        className="size-10 rounded-full"
+        className="size-10 rounded-md"
         aria-label={`More ${label}`}
         disabled={value >= max}
         onClick={() => onChange(value + 1)}
