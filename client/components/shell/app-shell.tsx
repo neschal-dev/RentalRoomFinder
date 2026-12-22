@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { Show, SignInButton } from "@clerk/nextjs";
 import {
-  Bell,
   Building2,
   LogIn,
   MessageCircle,
@@ -16,6 +15,7 @@ import {
 import { useUnread } from "@/components/chat/use-unread";
 import { AccountMenu } from "@/components/dashboard/account-menu";
 import { Logo } from "@/components/logo";
+import { NotificationMenu } from "@/components/notifications/notification-menu";
 import { Button } from "@/components/ui/button";
 import {
   Sidebar,
@@ -156,7 +156,6 @@ function NavWithPath() {
 
 function NavList({ pathname }: { pathname: string }) {
   const unread = useUnread();
-  const news = useUnread("/notifications/unread", 1);
   const me = useMe();
   const find =
     pathname === "/" ||
@@ -179,12 +178,8 @@ function NavList({ pathname }: { pathname: string }) {
           active={pathname.startsWith("/account/messages")}
           badge={unread}
         />
-        <Item
-          href="/account/notifications"
-          label="Notifications"
-          icon={Bell}
+        <NotificationMenu
           active={pathname.startsWith("/account/notifications")}
-          badge={news}
         />
         <Item
           href="/account/listings"

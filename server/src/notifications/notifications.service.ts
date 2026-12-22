@@ -1,9 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
 import type { LocalUser } from '../auth/types/local-user.type.js';
 import { db } from '../prisma/db.js';
 
 const NEWEST = 50;
+
+// The first photo of a listing, shown as the small picture beside its news.
+async function coverOf(listingId: string): Promise<string | null> {
+  const photo = await db.orm.public.ListingMedia.where({
+    listingId,
+    mediaType: 'image',
+  })
+    .orderBy((m) => m.sortOrder.asc())
+    .first();
+  return photo?.url ?? null;
+}
 
 @Injectable()
 export class NotificationsService {
@@ -13,14 +24,27 @@ export class NotificationsService {
       .orderBy((n) => n.createdAt.desc())
       .limit(NEWEST)
       .all();
-    return rows.map((n) => ({
-      id: n.id,
-      title: n.title,
-      body: n.body,
-      listingId: n.listingId,
-      createdAt: String(n.createdAt),
-      read: n.readAt !== null,
-    }));
+    return Promise.all(
+      rows.map(async (n) => ({
+        id: n.id,
+        title: n.title,
+        body: n.body,
+        listingId: n.listingId,
+        imageUrl: n.listingId ? await coverOf(n.listingId) : null,
+        createdAt: String(n.createdAt),
+        read: n.readAt !== null,
+      })),
+    );
+  }
+
+  // Deletes one of the person's own notifications. Someone else's id counts as not found.
+  async remove(user: LocalUser, id: string) {
+    const mine = { id, userId: user.id };
+    if (!(await db.orm.public.Notification.where(mine).first())) {
+      throw new NotFoundException('Notification not found');
+    }
+    await db.orm.public.Notification.where(mine).deleteAll();
+    return { ok: true };
   }
 
   // How many they have not seen yet, for the number in the sidebar.

@@ -349,6 +349,17 @@ describe('telling the owner', () => {
     await http().get('/notifications').expect(401);
   });
 
+  it('lets only the owner remove one of their notifications', async () => {
+    const [first] = (await http().get('/notifications').set(as('owner'))).body;
+    await http().delete(`/notifications/${first.id}`).set(as('r1')).expect(404);
+    await http()
+      .delete(`/notifications/${first.id}`)
+      .set(as('owner'))
+      .expect(200);
+    const left = (await http().get('/notifications').set(as('owner'))).body;
+    expect(left.map((n: { id: string }) => n.id)).not.toContain(first.id);
+  });
+
   it('does not list what the owner deleted themselves', async () => {
     const id = (await newListing(owner.id, 'Room the owner deletes')).id;
     await http()

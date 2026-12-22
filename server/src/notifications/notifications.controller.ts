@@ -1,4 +1,13 @@
-import { Controller, Get, Inject, Post, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { CurrentUser } from '../auth/decorator/current-user.decorator.js';
 import { ClerkAuthGuard } from '../auth/guard/guard.guard.js';
 import type { LocalUser } from '../auth/types/local-user.type.js';
@@ -26,5 +35,10 @@ export class NotificationsController {
   @Post('read')
   read(@CurrentUser() me: LocalUser) {
     return this.notifications.markAllRead(me);
+  }
+
+  @Delete(':id')
+  remove(@CurrentUser() me: LocalUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.notifications.remove(me, id);
   }
 }

@@ -73,3 +73,15 @@ export function mergeMessages(
     a.createdAt.localeCompare(b.createdAt),
   );
 }
+
+// "5 minutes ago", "9 hours ago", "2 days ago".
+export function timeAgo(iso: string): string {
+  const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (minutes < 1) return "Just now";
+  const words = new Intl.RelativeTimeFormat("en", { numeric: "always" });
+  if (minutes < 60) return words.format(-minutes, "minute");
+  if (minutes < 60 * 24) return words.format(-Math.floor(minutes / 60), "hour");
+  if (minutes < 60 * 24 * 30)
+    return words.format(-Math.floor(minutes / 60 / 24), "day");
+  return words.format(-Math.floor(minutes / 60 / 24 / 30), "month");
+}
