@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
 import type { LocalUser } from '../auth/types/local-user.type.js';
+import { notify } from '../notifications/notify.js';
 import { db } from '../prisma/db.js';
 import {
   AUTO_HIDDEN_REASON,
@@ -46,6 +47,13 @@ export class ReportsService {
       }).update({
         status: 'hidden',
         hiddenReason: AUTO_HIDDEN_REASON,
+      });
+      // Only the report that reaches the limit gets here: after it the listing is not live,
+      // so nobody else can report it.
+      await notify(listing.ownerId, {
+        title: `Your listing "${listing.title}" is hidden for now`,
+        body: AUTO_HIDDEN_REASON,
+        listingId,
       });
     }
     return { reported: true };

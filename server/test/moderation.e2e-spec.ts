@@ -305,3 +305,58 @@ describe('banning a user', () => {
     await http().get(`/listings/${listingId}`).expect(404); // still hidden by the admin's own decision
   });
 });
+
+describe('telling the owner', () => {
+  const mine = async () =>
+    (await http().get('/listings/mine').set(as('owner')).expect(200)).body as {
+      id: string;
+      status: string;
+      hiddenReason: string | null;
+    }[];
+  const inbox = async (who: string) =>
+    (await http().get('/notifications').set(as(who)).expect(200)).body as {
+      title: string;
+      body: string | null;
+      read: boolean;
+    }[];
+
+  it('notifies on removal and keeps the listing in "my listings"', async () => {
+    const id = (await newListing(owner.id, 'Room to be removed')).id;
+    await http()
+      .post(`/admin/listings/${id}/remove`)
+      .set(as('admin'))
+      .send({ reason: 'Not a real room' })
+      .expect(201);
+
+    expect((await inbox('owner'))[0]).toMatchObject({
+      title: 'An admin removed your listing "Room to be removed"',
+      body: 'Not a real room',
+      read: false,
+    });
+    expect((await mine()).find((l) => l.id === id)).toMatchObject({
+      status: 'removed',
+      hiddenReason: 'Not a real room',
+    });
+  });
+
+  it('keeps notifications private, and marks them read', async () => {
+    expect(await inbox('r1')).toEqual([]);
+    const count = async () =>
+      (await http().get('/notifications/unread').set(as('owner'))).body.unread;
+    expect(await count()).toBeGreaterThan(0);
+    await http().post('/notifications/read').set(as('owner')).expect(201);
+    expect(await count()).toBe(0);
+    await http().get('/notifications').expect(401);
+  });
+
+  it('does not list what the owner deleted themselves', async () => {
+    const id = (await newListing(owner.id, 'Room the owner deletes')).id;
+    await http()
+      .post(`/admin/listings/${id}/hide`)
+      .set(as('admin'))
+      .send({ reason: 'Blurry photos' })
+      .expect(201);
+    await http().delete(`/listings/${id}`).set(as('owner')).expect(204);
+    expect((await mine()).map((l) => l.id)).not.toContain(id);
+  });
+});

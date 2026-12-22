@@ -35,6 +35,8 @@ model User {
   ownerConversations  Conversation[] @relation("ConversationOwner")
   messages            Message[]
 
+  notifications       Notification[]
+
   @@map("users")
 }
 
@@ -294,4 +296,22 @@ model AdminAction {
 
   @@index([createdAt])
   @@map("admin_actions")
+}
+
+// ------------------------------------------------------------
+// Notifications: a short message from the site to one person,
+// for example "an admin removed your listing".
+// ------------------------------------------------------------
+model Notification {
+  id        Uuid      @id @onCreate(uuid())
+  userId    Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String? // usually the reason an admin gave
+  listingId Uuid? // the listing it is about, if any
+  createdAt DateTime  @default(now())
+  readAt    DateTime? // set when the person opens their notifications
+
+  @@index([userId, createdAt])
+  @@map("notifications")
 }

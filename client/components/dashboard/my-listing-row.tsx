@@ -73,24 +73,28 @@ export function MyListingRow({
           <Eye />
         </Link>
       )}
-      <Link
-        href={`/account/listings/${listing.id}/edit`}
-        aria-label={`Edit ${listing.title}`}
-        title="Edit"
-        className={buttonVariants({ variant: "ghost", size: "icon" })}
-      >
-        <Pencil />
-      </Link>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Delete ${listing.title}`}
-        title="Delete"
-        className="text-muted-foreground hover:text-destructive"
-        onClick={() => onDelete(listing.id)}
-      >
-        <Trash2 />
-      </Button>
+      {listing.status !== "removed" && (
+        <>
+          <Link
+            href={`/account/listings/${listing.id}/edit`}
+            aria-label={`Edit ${listing.title}`}
+            title="Edit"
+            className={buttonVariants({ variant: "ghost", size: "icon" })}
+          >
+            <Pencil />
+          </Link>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Delete ${listing.title}`}
+            title="Delete"
+            className="text-muted-foreground hover:text-destructive"
+            onClick={() => onDelete(listing.id)}
+          >
+            <Trash2 />
+          </Button>
+        </>
+      )}
     </>
   );
 

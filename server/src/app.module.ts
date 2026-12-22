@@ -11,6 +11,7 @@ import { ChatModule } from './chat/chat.module.js';
 import { ModerationModule } from './moderation/moderation.module.js';
 import { MediaModule } from './media/media.module.js';
 import { PlacesModule } from './places/places.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { PlacesModule } from './places/places.module.js';
     PlacesModule,
     ChatModule,
     ModerationModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [

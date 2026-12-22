@@ -5,11 +5,18 @@ import { useEffect, useState } from "react";
 import { createApi } from "@/lib/api";
 import { DEMO } from "@/lib/demo";
 
-// How many messages are waiting for the signed-in person. Checked now and every 20 seconds.
-// If the check fails the number simply stays as it was: a missing badge is not worth an error.
-export function useUnread(): number {
+// Sent by a page after it marks things as read, so the sidebar's number updates at once.
+export const READ_EVENT = "findmeaplace:read";
+
+// How many things are waiting for the signed-in person, from an address that answers
+// { unread: number }. Checked now and every 20 seconds. If the check fails the number simply
+// stays as it was: a missing badge is not worth an error.
+export function useUnread(
+  path = "/conversations/unread-count",
+  demo = 2,
+): number {
   const { isLoaded, isSignedIn, getToken } = useAuth();
-  const [unread, setUnread] = useState(DEMO ? 2 : 0);
+  const [unread, setUnread] = useState(DEMO ? demo : 0);
 
   useEffect(() => {
     if (DEMO || !isLoaded || !isSignedIn) return;
@@ -18,17 +25,19 @@ export function useUnread(): number {
 
     const check = () =>
       api
-        .get<{ unread: number }>("/conversations/unread-count")
+        .get<{ unread: number }>(path)
         .then((r) => !stopped && setUnread(r.data.unread))
         .catch(() => {});
 
     check();
     const timer = setInterval(check, 20000);
+    window.addEventListener(READ_EVENT, check);
     return () => {
       stopped = true;
       clearInterval(timer);
+      window.removeEventListener(READ_EVENT, check);
     };
-  }, [isLoaded, isSignedIn, getToken]);
+  }, [path, isLoaded, isSignedIn, getToken]);
 
   return unread;
 }

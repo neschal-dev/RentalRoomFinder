@@ -61,3 +61,6 @@ node_modules/
 dist/
 data/osm/
 data/graph.json
+
+# Your spreadsheet of real rooms and their photos (has personal emails)
+import/

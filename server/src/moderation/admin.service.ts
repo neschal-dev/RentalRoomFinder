@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
 import type { LocalUser } from '../auth/types/local-user.type.js';
+import { notify } from '../notifications/notify.js';
 import { db } from '../prisma/db.js';
 import { ProfileService } from '../profiles/profile.service.js';
 import { BAN_HIDDEN_REASON } from './moderation.constants.js';
@@ -141,6 +142,12 @@ export class AdminService {
         status: 'active',
         hiddenReason: null,
       });
+      // The owner is only told when something changed for them.
+      await notify(listing.ownerId, {
+        title: `Your listing "${listing.title}" is live again`,
+        body: 'An admin checked the reports and kept it.',
+        listingId: id,
+      });
     }
     await this.log(admin, 'keep_listing', 'listing', id, note);
     return { ok: true };
@@ -185,15 +192,25 @@ export class AdminService {
       status: 'hidden',
       hiddenReason: reason,
     });
+    await notify(listing.ownerId, {
+      title: `An admin hid your listing "${listing.title}"`,
+      body: reason,
+      listingId: id,
+    });
     await this.log(admin, 'hide_listing', 'listing', id, reason);
     return { ok: true };
   }
 
   async remove(admin: LocalUser, id: string, reason: string) {
-    await this.listing(id);
+    const listing = await this.listing(id);
     await db.orm.public.Listing.where({ id }).update({
       status: 'removed',
       hiddenReason: reason,
+    });
+    await notify(listing.ownerId, {
+      title: `An admin removed your listing "${listing.title}"`,
+      body: reason,
+      listingId: id,
     });
     await this.log(admin, 'remove_listing', 'listing', id, reason);
     return { ok: true };
@@ -211,6 +228,11 @@ export class AdminService {
     await db.orm.public.Report.where((r) =>
       and(r.listingId.eq(id), r.dismissedAt.isNull()),
     ).updateAll({ dismissedAt: Temporal.Now.instant() });
+    await notify(listing.ownerId, {
+      title: `Your listing "${listing.title}" is live again`,
+      body: 'An admin restored it.',
+      listingId: id,
+    });
     await this.log(admin, 'restore_listing', 'listing', id);
     return { ok: true };
   }
@@ -296,6 +318,10 @@ export class AdminService {
       status: 'hidden',
       hiddenReason: BAN_HIDDEN_REASON,
     }).updateAll({ status: 'active', hiddenReason: null });
+    await notify(id, {
+      title: 'Your suspension was lifted',
+      body: 'You can post and message again.',
+    });
     await this.log(admin, 'unban_user', 'user', id);
     return { ok: true };
   }

@@ -6,7 +6,7 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { and } from '@prisma/orm-postgres/orm-client';
+import { and, or } from '@prisma/orm-postgres/orm-client';
 import type { LocalUser } from '../auth/types/local-user.type.js';
 import { db } from '../prisma/db.js';
 import { ProfileService } from '../profiles/profile.service.js';
@@ -316,7 +316,12 @@ export class ListingsService {
   // Everything the logged-in user has posted, in every status except removed.
   async findMine(user: LocalUser) {
     const rows = await db.orm.public.Listing.where((l) =>
-      and(l.ownerId.eq(user.id), l.status.neq('removed')),
+      // A listing the owner deleted is gone for them. One an admin removed has a reason,
+      // and stays in the list so the owner can read it.
+      and(
+        l.ownerId.eq(user.id),
+        or(l.status.neq('removed'), l.hiddenReason.isNotNull()),
+      ),
     )
       .orderBy([(l) => l.createdAt.desc(), (l) => l.id.asc()])
       .include('media', (m) => m.orderBy((x) => x.sortOrder.asc()))
@@ -420,6 +425,7 @@ export class ListingsService {
       and(l.id.eq(id), l.ownerId.eq(user.id)),
     ).update({
       status: 'removed',
+      hiddenReason: null,
     });
   }
 
