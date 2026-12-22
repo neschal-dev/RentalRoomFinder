@@ -5,6 +5,7 @@ import { QuickPicks } from "@/components/search/quick-picks";
 import { ListingRow } from "@/components/listing-row";
 import { fetchSearch } from "@/lib/server-data";
 import { CITIES } from "@/lib/listings";
+import { Loading } from "@/components/ui/spinner";
 
 // The front page: categories, then rows of places, newest first and then one row per city.
 // The search pill is in the header, so it is always one click away.
@@ -31,11 +32,7 @@ export default function Home() {
         </Suspense>
       </div>
 
-      <Suspense
-        fallback={
-          <p className="mt-10 text-muted-foreground">Loading places…</p>
-        }
-      >
+      <Suspense fallback={<Loading />}>
         <Rows />
       </Suspense>
     </main>

@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { REPORT_REASON_LABELS, type ReportRow } from "@/lib/admin";
 import { formatPrice, STATUS_LABELS } from "@/lib/listings";
+import { Loading } from "@/components/ui/spinner";
 
 const DEMO_REPORTS: ReportRow[] = [
   {
@@ -56,7 +57,7 @@ export default function ReportsPage() {
         description="Listings that people reported. Three different reports hide a listing until you decide."
       />
       {error && <p className="text-danger">{error}</p>}
-      {!data && !error && <p className="text-muted-foreground">Loading…</p>}
+      {!data && !error && <Loading />}
       {data?.length === 0 && (
         <EmptyRow>Nothing to review. Reported listings show up here.</EmptyRow>
       )}

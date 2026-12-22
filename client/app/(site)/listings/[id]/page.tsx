@@ -25,6 +25,7 @@ import {
   formatDate,
   formatPrice,
 } from "@/lib/listings";
+import { Loading } from "@/components/ui/spinner";
 
 // The frame shows at once; the listing streams in once the id is known.
 export default function ListingPage({ params }: PageProps<"/listings/[id]">) {
@@ -36,9 +37,7 @@ export default function ListingPage({ params }: PageProps<"/listings/[id]">) {
       >
         <ChevronLeft className="size-4" /> All places
       </Link>
-      <Suspense
-        fallback={<p className="mt-6 text-muted-foreground">Loading…</p>}
-      >
+      <Suspense fallback={<Loading />}>
         <Detail params={params} />
       </Suspense>
     </main>

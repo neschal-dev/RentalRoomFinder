@@ -22,6 +22,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import type { AdminListing, Paged } from "@/lib/admin";
 import { formatPrice, STATUS_LABELS } from "@/lib/listings";
 import { cn } from "@/lib/utils";
+import { Loading } from "@/components/ui/spinner";
 
 const DEMO_LISTINGS: Paged<AdminListing> = {
   items: [
@@ -97,7 +98,7 @@ function ListingsBody() {
         />
       </div>
       {error && <p className="text-danger">{error}</p>}
-      {!data && !error && <p className="text-muted-foreground">Loading…</p>}
+      {!data && !error && <Loading />}
       {data?.items.length === 0 && <EmptyRow>No listings here.</EmptyRow>}
       {data && data.items.length > 0 && (
         <TableFrame>

@@ -10,6 +10,7 @@ import { createApi } from "@/lib/api";
 import { MAX_MESSAGE_LENGTH } from "@/lib/chat";
 import { DEMO } from "@/lib/demo";
 import { errorLines } from "@/lib/listings";
+import { Spinner } from "@/components/ui/spinner";
 
 // The box on a room's page where a tenant writes to the owner. Sending opens the conversation.
 export function MessageOwner({
@@ -68,7 +69,8 @@ export function MessageOwner({
         disabled={sending || body.trim().length === 0}
         onClick={send}
       >
-        <MessageCircle /> {sending ? "Sending…" : "Send message"}
+        {sending ? <Spinner /> : <MessageCircle />}{" "}
+        {sending ? "Sending…" : "Send message"}
       </Button>
     </>
   );

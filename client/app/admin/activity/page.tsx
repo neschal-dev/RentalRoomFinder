@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/table";
 import { ACTION_LABELS, type ActivityRow } from "@/lib/admin";
 import { shortTime } from "@/lib/chat";
+import { Loading } from "@/components/ui/spinner";
 
 const DEMO_ACTIVITY: ActivityRow[] = [
   {
@@ -48,7 +49,7 @@ export default function ActivityPage() {
         description="Every admin action, with who did it and why."
       />
       {error && <p className="text-danger">{error}</p>}
-      {!data && !error && <p className="text-muted-foreground">Loading…</p>}
+      {!data && !error && <Loading />}
       {data?.length === 0 && <EmptyRow>Nothing yet.</EmptyRow>}
       {data && data.length > 0 && (
         <TableFrame>

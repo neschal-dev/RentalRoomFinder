@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Modal as Dialog } from "@/components/ui/modal";
 import { Textarea } from "@/components/ui/form-field";
+import { Spinner } from "@/components/ui/spinner";
 
 // Asks the admin WHY before an action. The reason is saved in the log and shown to the owner.
 export function ReasonDialog({
@@ -65,6 +66,7 @@ export function ReasonDialog({
           disabled={busy || reason.trim().length < 3}
           onClick={confirm}
         >
+          {busy && <Spinner />}
           {busy ? "Working…" : confirmLabel}
         </Button>
       </div>

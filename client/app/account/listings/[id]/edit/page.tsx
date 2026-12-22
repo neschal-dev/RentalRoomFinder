@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { createApi } from "@/lib/api";
 import { DEMO, sampleMine } from "@/lib/demo";
 import type { MyListing } from "@/lib/listings";
+import { Loading } from "@/components/ui/spinner";
 
 // Loads the owner's listing, then shows the form filled in.
 // The owner's list is used because it also contains listings that are not public yet.
@@ -44,7 +45,7 @@ export default function EditListingPage({
           {error}
         </Card>
       )}
-      {!listing && !error && <p className="text-muted-foreground">Loading…</p>}
+      {!listing && !error && <Loading />}
       {listing && <ListingForm existing={listing} />}
     </>
   );

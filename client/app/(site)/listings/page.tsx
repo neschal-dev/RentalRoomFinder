@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { fetchSearch } from "@/lib/server-data";
 import { capitalize } from "@/lib/listings";
 import { destinationName } from "@/lib/destinations";
+import { Loading } from "@/components/ui/spinner";
 
 export const metadata = { title: "Find a place · FindMeAPlace" };
 
@@ -44,9 +45,7 @@ export default function ListingsPage({ searchParams }: PageProps<"/listings">) {
       <Suspense fallback={<div className="h-[5.5rem]" />}>
         <SearchStrip />
       </Suspense>
-      <Suspense
-        fallback={<p className="pt-6 text-muted-foreground">Loading places…</p>}
-      >
+      <Suspense fallback={<Loading />}>
         <Results searchParams={searchParams} />
       </Suspense>
     </main>

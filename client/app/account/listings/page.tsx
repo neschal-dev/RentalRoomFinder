@@ -21,6 +21,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { createApi } from "@/lib/api";
 import { DEMO, sampleMine } from "@/lib/demo";
 import type { MyListing } from "@/lib/listings";
+import { Loading } from "@/components/ui/spinner";
 
 // The filters above the table. An owner mostly asks: what is live, and what needs me?
 const FILTERS = [
@@ -60,11 +61,7 @@ export default function MyListingsPage() {
         }
       />
       {/* useSearchParams needs a Suspense boundary. */}
-      <Suspense
-        fallback={
-          <p className="text-muted-foreground">Loading your listings…</p>
-        }
-      >
+      <Suspense fallback={<Loading />}>
         <MyListings />
       </Suspense>
     </>
@@ -146,9 +143,7 @@ function MyListings() {
           {error}
         </Card>
       )}
-      {!items && !error && (
-        <p className="text-muted-foreground">Loading your listings…</p>
-      )}
+      {!items && !error && <Loading />}
 
       {items && items.length === 0 && (
         <Card className="flex flex-col items-center gap-3 rounded-md border-dashed px-6 py-16 text-center">

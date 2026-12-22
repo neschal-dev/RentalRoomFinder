@@ -20,6 +20,7 @@ import {
 import { AdminPagination } from "@/components/admin/admin-pagination";
 import { PageHeader } from "@/components/ui/page-header";
 import type { AdminUser, Paged } from "@/lib/admin";
+import { Loading } from "@/components/ui/spinner";
 
 const DEMO_USERS: Paged<AdminUser> = {
   items: [
@@ -95,7 +96,7 @@ function UsersBody() {
         />
       </div>
       {error && <p className="text-danger">{error}</p>}
-      {!data && !error && <p className="text-muted-foreground">Loading…</p>}
+      {!data && !error && <Loading />}
       {data?.items.length === 0 && <EmptyRow>No one here.</EmptyRow>}
       {data && data.items.length > 0 && (
         <TableFrame>

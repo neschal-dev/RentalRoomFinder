@@ -13,6 +13,7 @@ import {
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { shortTime, type InboxRow } from "@/lib/chat";
 import { cn } from "@/lib/utils";
+import { Loading } from "@/components/ui/spinner";
 
 // Keeps the chats whose person or place contains what was typed.
 function matching(rows: InboxRow[], text: string) {
@@ -55,7 +56,9 @@ export function ConversationList({ activeId }: { activeId?: string }) {
       <ul className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2">
         {error && <li className="px-2 py-2 text-sm text-danger">{error}</li>}
         {rows === null && !error && (
-          <li className="px-2 py-2 text-sm text-muted-foreground">Loading…</li>
+          <li>
+            <Loading />
+          </li>
         )}
         {rows?.length === 0 && (
           <li className="px-2 py-6 text-sm text-muted-foreground">

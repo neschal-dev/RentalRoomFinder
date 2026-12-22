@@ -12,6 +12,7 @@ import {
 } from "@/lib/admin";
 import { shortTime } from "@/lib/chat";
 import { cn } from "@/lib/utils";
+import { Loading } from "@/components/ui/spinner";
 
 const DEMO_OVERVIEW: Overview = {
   users: 128,
@@ -76,7 +77,7 @@ export default function AdminOverviewPage() {
         description="Keep the listings and the people on FindMeAPlace trustworthy."
       />
       {error && <p className="text-danger">{error}</p>}
-      {!data && !error && <p className="text-muted-foreground">Loading…</p>}
+      {!data && !error && <Loading />}
       {numbers && (
         // The 1px gap over a border-coloured background draws the dividing lines.
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border md:grid-cols-5">

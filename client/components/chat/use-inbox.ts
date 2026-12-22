@@ -45,16 +45,15 @@ const DEMO_INBOX: InboxRow[] = [
   },
 ];
 
-// The person's conversations, newest first, checked now and every 15 seconds while
-// `enabled`. Used by the inbox page and by the Messages dropdown in the sidebar.
+// The person's conversations, newest first, checked now and every 15 seconds.
 // rows is null until the first answer arrives.
-export function useInbox(enabled = true) {
+export function useInbox() {
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const [rows, setRows] = useState<InboxRow[] | null>(DEMO ? DEMO_INBOX : null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (DEMO || !enabled || !isLoaded || !isSignedIn) return;
+    if (DEMO || !isLoaded || !isSignedIn) return;
     const api = createApi(getToken);
     let stopped = false;
     const load = () =>
@@ -72,7 +71,7 @@ export function useInbox(enabled = true) {
       stopped = true;
       clearInterval(timer);
     };
-  }, [enabled, isLoaded, isSignedIn, getToken]);
+  }, [isLoaded, isSignedIn, getToken]);
 
   return { rows, error };
 }

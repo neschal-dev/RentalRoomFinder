@@ -20,6 +20,7 @@ import {
 import { DEMO } from "@/lib/demo";
 import { errorLines, formatPrice } from "@/lib/listings";
 import { cn } from "@/lib/utils";
+import { Loading } from "@/components/ui/spinner";
 
 const NOW = Date.now();
 const DEMO_THREAD: Thread = {
@@ -160,7 +161,7 @@ function ThreadView({ id }: { id: string }) {
       </div>
     );
   }
-  if (!thread) return <p className="p-4 text-muted-foreground">Loading…</p>;
+  if (!thread) return <Loading className="flex-1 items-center" />;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">

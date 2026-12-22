@@ -11,6 +11,7 @@ import { REPORT_REASON_LABELS } from "@/lib/admin";
 import { DEMO } from "@/lib/demo";
 import { errorLines } from "@/lib/listings";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 // "Report this listing": the visitor picks a reason. Enough reports from different people hide the
 // listing until an admin has looked at it.
@@ -131,6 +132,7 @@ export function ReportButton({ listingId }: { listingId: string }) {
                 disabled={!reason || sending}
                 onClick={send}
               >
+                {sending && <Spinner />}
                 {sending ? "Sending…" : "Send report"}
               </Button>
             </div>
