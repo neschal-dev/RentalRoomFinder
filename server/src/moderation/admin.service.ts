@@ -14,6 +14,12 @@ import { openReportCount } from './reports.service.js';
 
 const DEFAULT_PAGE_SIZE = 20;
 
+// Removed by an admin. A listing its owner deleted is also "removed", but has no reason.
+const removedByAdmin = () =>
+  db.orm.public.Listing.where((l) =>
+    and(l.status.eq('removed'), l.hiddenReason.isNotNull()),
+  );
+
 @Injectable()
 export class AdminService {
   constructor(
@@ -77,11 +83,12 @@ export class AdminService {
         f: (a: { count: () => unknown }) => { n: unknown },
       ) => Promise<{ n: number }>;
     }) => (await q.aggregate((a) => ({ n: a.count() }))).n;
-    const [users, banned, active, hidden] = await Promise.all([
+    const [users, banned, active, hidden, removed] = await Promise.all([
       count(db.orm.public.User.where((u) => u.id.isNotNull()) as never),
       count(db.orm.public.User.where((u) => u.bannedAt.isNotNull()) as never),
       count(db.orm.public.Listing.where({ status: 'active' }) as never),
       count(db.orm.public.Listing.where({ status: 'hidden' }) as never),
+      count(removedByAdmin() as never),
     ]);
     const reported = (await this.reportQueue()).length;
     return {
@@ -89,6 +96,7 @@ export class AdminService {
       bannedUsers: banned,
       activeListings: active,
       hiddenListings: hidden,
+      removedListings: removed,
       reportedListings: reported,
     };
   }
@@ -160,10 +168,12 @@ export class AdminService {
     page = 1,
     pageSize = DEFAULT_PAGE_SIZE,
   ) {
-    const where = status ? { status: status as never } : undefined;
-    const base = where
-      ? db.orm.public.Listing.where(where)
-      : db.orm.public.Listing.where((l) => l.id.isNotNull());
+    const base =
+      status === 'removed'
+        ? removedByAdmin()
+        : status
+          ? db.orm.public.Listing.where({ status: status as never })
+          : db.orm.public.Listing.where((l) => l.id.isNotNull());
     const { n } = await base.aggregate((a) => ({ n: a.count() }));
     const rows = await base
       .orderBy((l) => l.createdAt.desc())
@@ -221,6 +231,9 @@ export class AdminService {
     const listing = await this.listing(id);
     if (listing.status === 'active')
       throw new BadRequestException('Already live');
+    // Deleted by its owner (no admin reason): not the admin's to bring back.
+    if (listing.status === 'removed' && !listing.hiddenReason)
+      throw new BadRequestException('The owner deleted this listing');
     await db.orm.public.Listing.where({ id }).update({
       status: 'active',
       hiddenReason: null,
@@ -334,8 +347,15 @@ export class AdminService {
     )
       .limit(limit)
       .all();
+    // Only the newest action on a thing can be undone: older ones are already history.
+    const seen = new Set<string>();
+    const latest = rows.map((a) => {
+      const first = !seen.has(a.targetId);
+      seen.add(a.targetId);
+      return first;
+    });
     return Promise.all(
-      rows.map(async (a) => ({
+      rows.map(async (a, i) => ({
         id: a.id,
         admin: (await this.profiles.get(a.adminId)).name,
         action: a.action,
@@ -343,7 +363,39 @@ export class AdminService {
         targetId: a.targetId,
         reason: a.reason,
         createdAt: String(a.createdAt),
+        ...(await this.targetOf(
+          a.action,
+          a.targetType,
+          a.targetId,
+          latest[i]!,
+        )),
       })),
     );
+  }
+
+  // What an action was done to, and whether it is still in force, so the log can offer "Undo".
+  private async targetOf(
+    action: string,
+    type: string,
+    id: string,
+    latest: boolean,
+  ) {
+    if (type === 'user') {
+      const user = await db.orm.public.User.where({ id }).first();
+      return {
+        targetName: (await this.profiles.get(id)).name,
+        canUndo: latest && action === 'ban_user' && !!user?.bannedAt,
+      };
+    }
+    const listing = await db.orm.public.Listing.where({ id }).first();
+    const stillDown =
+      (action === 'hide_listing' && listing?.status === 'hidden') ||
+      (action === 'remove_listing' &&
+        listing?.status === 'removed' &&
+        !!listing.hiddenReason);
+    return {
+      targetName: listing?.title ?? 'A listing that is gone',
+      canUndo: latest && stillDown,
+    };
   }
 }

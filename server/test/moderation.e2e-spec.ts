@@ -371,3 +371,50 @@ describe('telling the owner', () => {
     expect((await mine()).map((l) => l.id)).not.toContain(id);
   });
 });
+
+describe('finding a removed listing again', () => {
+  it('shows it under "removed" and can restore it', async () => {
+    const id = (await newListing(owner.id, 'Removed then restored')).id;
+    await http()
+      .post(`/admin/listings/${id}/remove`)
+      .set(as('admin'))
+      .send({ reason: 'Removed by mistake' })
+      .expect(201);
+    const removed = await http()
+      .get('/admin/listings?page=1&status=removed')
+      .set(as('admin'))
+      .expect(200);
+    expect(removed.body.items.map((l: { id: string }) => l.id)).toContain(id);
+    const log = async () =>
+      (await http().get('/admin/activity').set(as('admin'))).body.find(
+        (a: { targetId: string }) => a.targetId === id,
+      );
+    expect(await log()).toMatchObject({
+      targetName: 'Removed then restored',
+      canUndo: true,
+    });
+    await http()
+      .post(`/admin/listings/${id}/restore`)
+      .set(as('admin'))
+      .send({})
+      .expect(201);
+    await http().get(`/listings/${id}`).expect(200);
+    expect((await log()).canUndo).toBe(false);
+  });
+
+  it('leaves what the owner deleted alone', async () => {
+    const id = (await newListing(owner.id, 'Deleted by its owner')).id;
+    await http().delete(`/listings/${id}`).set(as('owner')).expect(204);
+    const removed = await http()
+      .get('/admin/listings?status=removed')
+      .set(as('admin'));
+    expect(removed.body.items.map((l: { id: string }) => l.id)).not.toContain(
+      id,
+    );
+    await http()
+      .post(`/admin/listings/${id}/restore`)
+      .set(as('admin'))
+      .send({})
+      .expect(400);
+  });
+});

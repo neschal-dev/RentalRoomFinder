@@ -19,6 +19,7 @@ const DEMO_OVERVIEW: Overview = {
   bannedUsers: 2,
   activeListings: 96,
   hiddenListings: 5,
+  removedListings: 2,
   reportedListings: 3,
 };
 
@@ -26,7 +27,12 @@ const DEMO_RECENT_REPORTS = [
   { listing: { id: "d1", title: "Luxury room, Thamel" }, count: 3 },
 ] as ReportRow[];
 const DEMO_RECENT_ACTIVITY = [
-  { id: "1", action: "hide_listing", createdAt: new Date(0).toISOString() },
+  {
+    id: "1",
+    action: "hide_listing",
+    targetName: "Luxury room, Thamel",
+    createdAt: new Date(0).toISOString(),
+  },
 ] as ActivityRow[];
 
 // The first admin page answers two questions: is something waiting for me, and what was done
@@ -62,6 +68,11 @@ export default function AdminOverviewPage() {
       value: data.hiddenListings,
       href: "/admin/listings?status=hidden",
     },
+    {
+      label: "Removed listings",
+      value: data.removedListings,
+      href: "/admin/listings?status=removed",
+    },
     { label: "Users", value: data.users, href: "/admin/users" },
     {
       label: "Suspended users",
@@ -80,12 +91,12 @@ export default function AdminOverviewPage() {
       {!data && !error && <Loading />}
       {numbers && (
         // The 1px gap over a border-coloured background draws the dividing lines.
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border md:grid-cols-6">
           {numbers.map((n) => (
             <Link
               key={n.label}
               href={n.href}
-              className="bg-background px-4 py-3 hover:bg-muted max-md:last:col-span-2"
+              className="bg-background px-4 py-3 hover:bg-muted"
             >
               <p className="text-xs text-muted-foreground">{n.label}</p>
               <p
@@ -117,7 +128,7 @@ export default function AdminOverviewPage() {
           {activity.data?.slice(0, 6).map((a) => (
             <Line
               key={a.id}
-              main={ACTION_LABELS[a.action] ?? a.action}
+              main={`${ACTION_LABELS[a.action] ?? a.action}: ${a.targetName}`}
               side={shortTime(a.createdAt)}
             />
           ))}

@@ -39,6 +39,7 @@ export type Overview = {
   bannedUsers: number;
   activeListings: number;
   hiddenListings: number;
+  removedListings: number;
   reportedListings: number;
 };
 
@@ -48,6 +49,8 @@ export type ActivityRow = {
   action: string;
   targetType: "listing" | "user";
   targetId: string;
+  targetName: string;
+  canUndo: boolean;
   reason: string | null;
   createdAt: string;
 };
