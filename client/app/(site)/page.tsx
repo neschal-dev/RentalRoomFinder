@@ -2,12 +2,13 @@ import { Suspense } from "react";
 import { FloatingMap } from "@/components/map/floating-map";
 import { PlaceSearch } from "@/components/search/place-search";
 import { QuickPicks } from "@/components/search/quick-picks";
-import { ListingRow } from "@/components/listing-row";
+import { HomeRows } from "@/components/home-rows";
 import { fetchSearch } from "@/lib/server-data";
 import { CITIES } from "@/lib/listings";
 import { Loading } from "@/components/ui/spinner";
 
-// The front page: categories, then rows of places, newest first and then one row per city.
+// The front page: categories, then rows of places. The city the visitor is in comes first
+// (see HomeRows), otherwise the newest places and then one row per city.
 // The search pill is in the header, so it is always one click away.
 export default function Home() {
   return (
@@ -60,23 +61,14 @@ async function Rows() {
   return (
     <>
       <FloatingMap listings={latest.data.items} label="Newly posted" />
-      <ListingRow
-        title="Newly posted"
-        href="/listings"
-        listings={latest.data.items.slice(0, 10)}
+      <HomeRows
+        latest={latest.data.items.slice(0, 10)}
+        cities={CITIES.flatMap((city, i) => {
+          const result = byCity[i];
+          if (!result?.ok || result.data.items.length === 0) return [];
+          return [{ city, listings: result.data.items.slice(0, 10) }];
+        })}
       />
-      {CITIES.map((city, i) => {
-        const result = byCity[i];
-        if (!result?.ok || result.data.items.length === 0) return null;
-        return (
-          <ListingRow
-            key={city}
-            title={`Places in ${city}`}
-            href={`/listings?city=${city}`}
-            listings={result.data.items.slice(0, 10)}
-          />
-        );
-      })}
     </>
   );
 }

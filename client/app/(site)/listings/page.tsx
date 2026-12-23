@@ -72,12 +72,6 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
   const query = new URLSearchParams(values);
   const result = await fetchSearch(query);
 
-  // The same search without the destination (for the "Remove destination" link).
-  const withoutDestination = new URLSearchParams(query);
-  withoutDestination.delete("destLat");
-  withoutDestination.delete("destLng");
-  withoutDestination.delete("maxTravelMinutes");
-  withoutDestination.delete("page");
   // The name shown for the destination comes from the address ("dn"), which only the page uses.
   // The server never sees it, because it is not one of the filters above.
   const destination = hasDestination
@@ -109,13 +103,7 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
           `${result.data.total} ${result.data.total === 1 ? "place" : "places"}`}
         {destination && (
           <>
-            {result.ok && " · "}Quickest to reach {destination} first.{" "}
-            <Link
-              href={`/listings?${withoutDestination}`}
-              className="font-semibold text-foreground underline underline-offset-4"
-            >
-              Remove destination
-            </Link>
+            {result.ok && " · "}Quickest to reach {destination} first.
           </>
         )}
       </p>
