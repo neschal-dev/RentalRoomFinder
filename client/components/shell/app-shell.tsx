@@ -15,7 +15,6 @@ import {
 import { useUnread } from "@/components/chat/use-unread";
 import { AccountMenu } from "@/components/dashboard/account-menu";
 import { Logo } from "@/components/logo";
-import { NotificationMenu } from "@/components/notifications/notification-menu";
 import { Button } from "@/components/ui/button";
 import {
   Sidebar,
@@ -177,9 +176,6 @@ function NavList({ pathname }: { pathname: string }) {
           icon={MessageCircle}
           active={pathname.startsWith("/account/messages")}
           badge={unread}
-        />
-        <NotificationMenu
-          active={pathname.startsWith("/account/notifications")}
         />
         <Item
           href="/account/listings"
