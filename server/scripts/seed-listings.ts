@@ -5,6 +5,8 @@
 //   pnpm seed:clear    remove ONLY the sample rooms (your real listings are never touched)
 //   pnpm seed --yes    skip the question when the database already has listings
 //
+// Photos come from Pexels, so PEXELS_API_KEY must be in .env (see sample-photos.ts).
+//
 // Every sample room belongs to one account, "seed_sample_owner". That is how we find them again.
 // The data is always the same (a fixed random seed), so two runs give the same rooms.
 
@@ -14,6 +16,7 @@ import { db } from '../src/prisma/db.js';
 import { distanceKm } from '../src/routing/geo.js';
 import { PricingService } from '../src/pricing/pricing.service.js';
 import { loadRoadGraph } from '../src/routing/road-graph.js';
+import { loadPools, pickPhotos } from './sample-photos.js';
 
 const SEED_OWNER_CLERK_ID = 'seed_sample_owner';
 const ROOM_COUNT = 40;
@@ -229,6 +232,10 @@ const DESCRIPTIONS = [
   'Good sunlight and ventilation. Walking distance to cafes and a pharmacy.',
 ];
 
+// Said on every sample room, so nobody tries to rent one. Also credits the photo site.
+const SAMPLE_NOTE =
+  'Sample listing, not available to rent. Photos from Pexels.';
+
 function buildListing(graph: ReturnType<typeof loadRoadGraph>, index: number) {
   const place = pickArea(index);
   const junctions = junctionsNear(graph, place, 0.6);
@@ -273,7 +280,7 @@ function buildListing(graph: ReturnType<typeof loadRoadGraph>, index: number) {
   const sizeNote = propertyType === 'flat' ? `, ${bedrooms} BHK` : '';
   return {
     title: `${pick(TITLES[propertyType])} in ${place.area}${sizeNote}`,
-    description: twoDifferent(DESCRIPTIONS),
+    description: `${twoDifferent(DESCRIPTIONS)} ${SAMPLE_NOTE}`,
     propertyType,
     bedrooms,
     sizeSqft,
@@ -293,11 +300,7 @@ function buildListing(graph: ReturnType<typeof loadRoadGraph>, index: number) {
     // sample rooms stay visible for three months
     status: 'active' as const,
     expiresAt: Temporal.Now.instant().add({ hours: 24 * 90 }),
-    // placeholder pictures: the same address always gives the same picture
-    photos: Array.from(
-      { length: between(3, 4) },
-      (_, k) => `https://picsum.photos/seed/findmeaplace-${index}-${k}/800/600`,
-    ),
+    photoCount: between(3, 4),
   };
 }
 
@@ -345,6 +348,15 @@ async function seed(skipQuestion: boolean) {
     }
   }
 
+  const apiKey = process.env['PEXELS_API_KEY'];
+  if (!apiKey) {
+    console.log(
+      'Add PEXELS_API_KEY to server/.env first. Free key: https://www.pexels.com/api/',
+    );
+    return;
+  }
+  // Fetched before anything is saved, so a wrong key leaves the database as it was.
+  const pools = await loadPools(apiKey);
   const graph = loadRoadGraph(env.graphFile);
 
   // Make sure the facilities exist, then remember their ids.
@@ -362,7 +374,8 @@ async function seed(skipQuestion: boolean) {
 
   const perCity: Record<string, number> = {};
   for (let i = 0; i < ROOM_COUNT; i++) {
-    const { photos, ...fields } = buildListing(graph, i);
+    const { photoCount, ...fields } = buildListing(graph, i);
+    const photos = pickPhotos(pools, fields.propertyType, i, photoCount);
     const listing = await db.orm.public.Listing.create({
       ownerId: owner.id,
       ...fields,
